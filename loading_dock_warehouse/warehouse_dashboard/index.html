@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Warehouse Control</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
+  <script src="/share.js" defer></script>
+</head>
+<body data-mobile-view="dispatch">
+  <header class="masthead">
+    <div class="header-inner">
+      <h1><span class="brand-mark" aria-hidden="true"></span>Warehouse Control</h1>
+      <div class="unit-status">
+        <span>Forklift 01</span>
+        <span id="unit-status" class="status-pill" data-status="starting">Connecting</span>
+        <button id="open-sharing" class="header-action" type="button" aria-expanded="false">Share live view</button>
+      </div>
+    </div>
+  </header>
+  <nav class="mobile-nav" aria-label="Dashboard view">
+    <button id="show-dispatch" type="button" aria-pressed="true">Dispatch</button>
+    <button id="show-cameras" type="button" aria-pressed="false">Cameras</button>
+  </nav>
+  <main class="dashboard">
+    <div class="monitor">
+      <section class="panel cameras" aria-labelledby="camera-heading">
+        <div class="panel-heading">
+          <h2 id="camera-heading">Live cameras</h2>
+          <span id="camera-profile" class="camera-profile">Economy</span>
+        </div>
+        <div class="camera-grid">
+          <figure class="camera">
+            <div class="video" id="driving-video">
+              <img id="driving-image" alt="Live view from the raised driving camera" hidden>
+              <span class="camera-placeholder">Waiting for driving camera</span>
+            </div>
+            <figcaption><span>Driving camera</span><span id="driving-status" class="feed-state">Waiting</span></figcaption>
+          </figure>
+          <figure class="camera">
+            <div class="video" id="fork-video">
+              <img id="fork-image" alt="Live view from the camera on the fork carriage" hidden>
+              <span class="camera-placeholder">Waiting for fork camera</span>
+            </div>
+            <figcaption><span>Fork camera</span><span id="fork-status" class="feed-state">Waiting</span></figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="panel mission" aria-labelledby="mission-heading">
+        <div class="panel-heading"><h2 id="mission-heading">Mission progress</h2></div>
+        <ol id="mission-steps" class="steps">
+          <li data-phase="pickup">Pickup</li>
+          <li data-phase="travel">Travel</li>
+          <li data-phase="place">Place</li>
+          <li data-phase="park">Park</li>
+        </ol>
+        <p id="mission-route" class="mission-route" hidden></p>
+        <p id="mission-detail" role="status">Connecting to the warehouse</p>
+      </section>
+    </div>
+    <form class="panel dispatch" id="dispatch">
+      <section aria-labelledby="station-heading">
+        <h2 id="station-heading">Choose a box</h2>
+        <div class="pickup-map" role="group" aria-label="Top-down pickup map">
+          <span class="pickup-rack-end">Rack end</span>
+          <span class="pickup-docks">Dock doors</span>
+          <div id="stations" class="stations"></div>
+          <span class="pickup-near-end">Near end</span>
+        </div>
+      </section>
+      <section class="shelf-picker" aria-labelledby="shelf-heading">
+        <h2 id="shelf-heading">Choose a shelf slot</h2>
+        <div class="rack-map" role="group" aria-label="Top-down rack map">
+          <div class="rack-row-switch" role="group" aria-label="Shelf row">
+            <button id="front-row" type="button" aria-pressed="false" disabled>Front</button>
+            <button id="back-row" type="button" aria-pressed="true" disabled>Back</button>
+          </div>
+          <div id="rack-track" class="rack-track" role="group" aria-label="Back row racks"></div>
+        </div>
+        <table class="slots" aria-label="Slots by level">
+          <caption id="slot-destination">Waiting for racks</caption>
+          <thead>
+            <tr><th scope="col">Level</th><th scope="col">Slot 1</th><th scope="col">Slot 2</th><th scope="col">Slot 3</th></tr>
+          </thead>
+          <tbody id="slot-grid"></tbody>
+        </table>
+      </section>
+      <div class="dispatch-actions">
+        <p id="selection" class="selection" aria-live="polite">Choose an available box and shelf slot.</p>
+        <button id="start" class="start" type="submit" disabled>Start mission</button>
+        <p id="dispatch-error" class="error" role="alert" hidden></p>
+      </div>
+    </form>
+  </main>
+  <main id="sharing-panel" class="share-page" hidden>
+    <div class="share-heading">
+      <button id="close-sharing" class="secondary" type="button">← Dashboard</button>
+      <div><h2>Share live view</h2><p class="muted">Invite people to watch without controlling the forklift.</p></div>
+      <span class="access-badge">Operator only</span>
+    </div>
+    <div class="share-grid">
+      <section class="panel invite-panel" aria-labelledby="invite-heading">
+        <h2 id="invite-heading">Guest invitation</h2>
+        <p class="muted">Invite guests to watch both cameras and mission progress without dispatch controls.</p>
+        <form id="invite-form">
+          <label for="invite-scope">Connection</label>
+          <select id="invite-scope" class="scope-select">
+            <option value="local">Same Wi-Fi network</option>
+            <option value="internet" disabled>Internet (any network) · HTTPS</option>
+          </select>
+          <p id="scope-description" class="muted scope-description">Local guests must be on your Wi-Fi.</p>
+          <label for="invite-minutes">Invitation valid for</label>
+          <div class="invite-actions">
+            <div class="expiry-input"><input id="invite-minutes" type="number" min="1" max="240" step="1" value="30" required><span>minutes</span></div>
+            <button class="primary" id="create-invitation" type="submit" disabled>Create QR code</button>
+          </div>
+        </form>
+        <p id="relay-note" class="muted">Waiting for the Windows phone relay.</p>
+        <div id="active-invitation" class="active-invitation" hidden>
+          <span class="access-badge" id="invitation-access">Read-only access</span>
+          <img id="invite-qr" alt="Scan this QR code to watch the forklift" width="220" height="220">
+          <p id="invite-expiry" class="muted"></p>
+          <label for="invite-link">Or share this link</label>
+          <div class="link-actions">
+            <input readonly id="invite-link" type="text" aria-label="Guest viewer link">
+            <button type="button" id="copy-link" class="secondary">Copy</button>
+          </div>
+          <button type="button" id="revoke-invitation" class="danger">Revoke link &amp; disconnect all viewers</button>
+        </div>
+        <p id="share-error" class="error" role="alert" hidden></p>
+      </section>
+      <section class="panel devices-panel" aria-labelledby="devices-heading">
+        <div class="panel-heading"><h2 id="devices-heading">Connected devices</h2><span class="access-badge" id="viewer-count">0 online</span></div>
+        <p class="muted">See who is watching and remove individual guest sessions.</p>
+        <ul id="device-list" class="device-list"></ul>
+        <p id="devices-empty" class="muted">Waiting for connections.</p>
+        <p class="device-hint">Disconnect removes a guest's current session. Revoke the QR code to stop anyone using that invitation again.</p>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

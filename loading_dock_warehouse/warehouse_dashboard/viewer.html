@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>Warehouse Live View</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/viewer.js" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="header-inner">
+      <h1><span class="brand-mark" aria-hidden="true"></span>Warehouse Live View</h1>
+      <span class="access-badge">View only</span>
+    </div>
+  </header>
+  <main class="viewer-page">
+    <form id="viewer-join" class="panel viewer-join" hidden>
+      <h2>Join live view</h2>
+      <p class="muted">Watch the forklift's two cameras and mission progress. Only the operator can control the forklift.</p>
+      <div><label for="viewer-name">Your name</label><input id="viewer-name" required maxlength="40" placeholder="e.g. Alex" autocomplete="given-name"></div>
+      <button class="primary" id="join-button" type="submit">Watch live</button>
+      <p id="join-error" class="error" role="alert" hidden></p>
+    </form>
+    <section id="viewer-ended" class="panel viewer-join" hidden>
+      <h2>Viewer access ended</h2>
+      <p class="muted">The invitation has expired, been revoked or your session was disconnected. Ask the operator for a new invitation.</p>
+    </section>
+    <div id="viewer-feed" class="viewer-feed" hidden>
+      <section class="panel">
+        <div class="panel-heading"><h2>Live cameras</h2><span id="live-status" class="access-badge">Connecting</span></div>
+        <div class="camera-grid">
+          <figure class="camera">
+            <div class="video" id="driving-video">
+              <img id="driving-image" alt="Live driving camera" hidden>
+              <span class="camera-placeholder">Waiting for driving camera</span>
+            </div>
+            <figcaption><span>Driving camera</span><span id="driving-status" class="feed-state">Waiting</span></figcaption>
+          </figure>
+          <figure class="camera">
+            <div class="video" id="fork-video">
+              <img id="fork-image" alt="Live fork camera" hidden>
+              <span class="camera-placeholder">Waiting for fork camera</span>
+            </div>
+            <figcaption><span>Fork camera</span><span id="fork-status" class="feed-state">Waiting</span></figcaption>
+          </figure>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-heading"><h2>Mission progress</h2></div>
+        <ol id="viewer-steps" class="steps">
+          <li data-phase="pickup">Pickup</li><li data-phase="travel">Travel</li>
+          <li data-phase="place">Place</li><li data-phase="park">Park</li>
+        </ol>
+        <p id="viewer-detail" class="muted" role="status">Connecting to the warehouse</p>
+      </section>
+      <p class="viewer-footer">Read-only guest session · No dispatch or forklift controls</p>
+    </div>
+  </main>
+</body>
+</html>

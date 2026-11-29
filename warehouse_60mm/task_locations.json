@@ -1,0 +1,250 @@
+{
+  "units": "metres; yaw radians",
+  "note": "Proposed approach poses; validate against the actual robot footprint and arm reach before use.",
+  "homes": [
+    {
+      "robot": "robot_1",
+      "xy_yaw": [
+        -3,
+        -9,
+        1.570796327
+      ]
+    },
+    {
+      "robot": "robot_2",
+      "xy_yaw": [
+        0,
+        -9,
+        1.570796327
+      ]
+    },
+    {
+      "robot": "robot_3",
+      "xy_yaw": [
+        3,
+        -9,
+        1.570796327
+      ]
+    }
+  ],
+  "pickups": [
+    {
+      "box": "pickup_box_1",
+      "xyz": [
+        -8,
+        -6,
+        0.72
+      ],
+      "approach_xy_yaw": [
+        -8,
+        -7.2,
+        1.570796327
+      ],
+      "destination": "shelf_1_1"
+    },
+    {
+      "box": "pickup_box_2",
+      "xyz": [
+        -5,
+        -6,
+        0.72
+      ],
+      "approach_xy_yaw": [
+        -5,
+        -7.2,
+        1.570796327
+      ],
+      "destination": "shelf_1_2"
+    },
+    {
+      "box": "pickup_box_3",
+      "xyz": [
+        -2,
+        -6,
+        0.72
+      ],
+      "approach_xy_yaw": [
+        -2,
+        -7.2,
+        1.570796327
+      ],
+      "destination": "shelf_1_3"
+    },
+    {
+      "box": "pickup_box_4",
+      "xyz": [
+        1,
+        -6,
+        0.72
+      ],
+      "approach_xy_yaw": [
+        1,
+        -7.2,
+        1.570796327
+      ],
+      "destination": "shelf_2_1"
+    },
+    {
+      "box": "pickup_box_5",
+      "xyz": [
+        4,
+        -6,
+        0.72
+      ],
+      "approach_xy_yaw": [
+        4,
+        -7.2,
+        1.570796327
+      ],
+      "destination": "shelf_2_2"
+    },
+    {
+      "box": "pickup_box_6",
+      "xyz": [
+        7,
+        -6,
+        0.72
+      ],
+      "approach_xy_yaw": [
+        7,
+        -7.2,
+        1.570796327
+      ],
+      "destination": "shelf_2_3"
+    }
+  ],
+  "destinations": [
+    {
+      "id": "shelf_1_1",
+      "place_xyz": [
+        -6,
+        -1,
+        0.62
+      ],
+      "approach_xy_yaw": [
+        -7.55,
+        -1,
+        0
+      ],
+      "surface_z": 0.59
+    },
+    {
+      "id": "shelf_1_2",
+      "place_xyz": [
+        -6,
+        2,
+        0.62
+      ],
+      "approach_xy_yaw": [
+        -7.55,
+        2,
+        0
+      ],
+      "surface_z": 0.59
+    },
+    {
+      "id": "shelf_1_3",
+      "place_xyz": [
+        -6,
+        5,
+        0.62
+      ],
+      "approach_xy_yaw": [
+        -7.55,
+        5,
+        0
+      ],
+      "surface_z": 0.59
+    },
+    {
+      "id": "shelf_2_1",
+      "place_xyz": [
+        0,
+        -1,
+        0.62
+      ],
+      "approach_xy_yaw": [
+        -1.55,
+        -1,
+        0
+      ],
+      "surface_z": 0.59
+    },
+    {
+      "id": "shelf_2_2",
+      "place_xyz": [
+        0,
+        2,
+        0.62
+      ],
+      "approach_xy_yaw": [
+        -1.55,
+        2,
+        0
+      ],
+      "surface_z": 0.59
+    },
+    {
+      "id": "shelf_2_3",
+      "place_xyz": [
+        0,
+        5,
+        0.62
+      ],
+      "approach_xy_yaw": [
+        -1.55,
+        5,
+        0
+      ],
+      "surface_z": 0.59
+    },
+    {
+      "id": "shelf_3_1",
+      "place_xyz": [
+        6,
+        -1,
+        0.62
+      ],
+      "approach_xy_yaw": [
+        4.45,
+        -1,
+        0
+      ],
+      "surface_z": 0.59
+    },
+    {
+      "id": "shelf_3_2",
+      "place_xyz": [
+        6,
+        2,
+        0.62
+      ],
+      "approach_xy_yaw": [
+        4.45,
+        2,
+        0
+      ],
+      "surface_z": 0.59
+    },
+    {
+      "id": "shelf_3_3",
+      "place_xyz": [
+        6,
+        5,
+        0.62
+      ],
+      "approach_xy_yaw": [
+        4.45,
+        5,
+        0
+      ],
+      "surface_z": 0.59
+    }
+  ],
+  "pickup_box_size_m": [
+    0.06,
+    0.06,
+    0.06
+  ],
+  "pickup_box_mass_kg": 0.05
+}

@@ -1,0 +1,35 @@
+# Python bytecode and local environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# CMake, ROS 2, and Gazebo build outputs
+build/
+cmake-build-*/
+install/
+log/
+.colcon/
+
+# Runtime simulation and test logs
+test_logs/
+*_logs/
+
+# Android/Gradle local build state
+.gradle/
+local.properties
+*.iml
+
+# Machine-specific editor settings
+.vscode/
+.idea/
+
+# Operating-system files
+.DS_Store
+Thumbs.db

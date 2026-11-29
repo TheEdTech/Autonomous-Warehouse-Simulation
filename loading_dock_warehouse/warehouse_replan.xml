@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<root BTCPP_format="4" main_tree_to_execute="WarehouseReplan">
+  <BehaviorTree ID="WarehouseReplan">
+    <RecoveryNode number_of_retries="60">
+      <PipelineSequence>
+        <RateController hz="2.0">
+          <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"
+                             error_code_id="{compute_path_error_code}"/>
+        </RateController>
+        <FollowPath path="{path}" controller_id="FollowPath"
+                    error_code_id="{follow_path_error_code}"/>
+      </PipelineSequence>
+      <Wait wait_duration="2.0"/>
+    </RecoveryNode>
+  </BehaviorTree>
+</root>

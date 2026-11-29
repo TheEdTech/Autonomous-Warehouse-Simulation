@@ -1,0 +1,11 @@
+I want to create my own original ROS 2 Jazzy / Gazebo Harmonic warehouse robot simulation on Ubuntu 24.04. I have attached Warehouse_Model_Starter.zip and Warehouse_Project_Handover_Guide.pdf. Treat these as reference geometry and lessons, not a finished controller to copy.
+
+First inspect the supplied SDF world, robot assets, sensor definitions and layout JSON. Ask me what kind of robot and warehouse tasks I want, explain the proposed design, and show a layout preview before modifying files. Do not assume my model must be a forklift or have the same dimensions as the reference.
+
+Build a new project in a separate folder with original robot geometry or adapted reference assets. Use valid masses, inertias, collision geometry, joints and physical actuation. Implement motion, sensing and load handling in stages. Do not teleport loads or claim that a simulation proves real-world safety.
+
+Start with an empty-world manual movement test. Add physical grasp or fork handling and verify the load actually rises and remains supported. Integrate the warehouse, live LiDAR / RGB camera topics, TF / odometry and RViz. Then integrate Nav2 for obstacle-aware travel, with a separate precise docking stage and measured stop checks. Test a pre-placed obstacle and a safely introduced simulated obstacle.
+
+After the basic mission works, add a task interface. Track occupied locations and show live progress. Keep guest viewers read-only, and do not expose robot-control services publicly. Consider shelf retrieval and multiple robots only after the single robot is reliable.
+
+Give me the file tree, all required dependencies, complete terminal commands, a clear test procedure, logs, and current limitations. Mark what is verified versus untested. Work one stage at a time and preserve a working baseline before each upgrade.

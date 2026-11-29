@@ -1,0 +1,302 @@
+<?xml version='1.0' encoding='utf-8'?>
+<robot name="warehouse_forklift">
+  <link name="base_link">
+    <inertial>
+      <origin xyz="-0.0596911019 0 0.352766252" rpy="0 0 0" />
+      <mass value="165" />
+      <inertia ixx="8.977038571133416" iyy="22.215407451407263" izz="26.500983679720594" ixy="0.0" ixz="1.9188270212672347" iyz="0.0" />
+    </inertial>
+    <visual name="chassis">
+      <origin xyz="0 0 0.31" rpy="0 0 0" />
+      <geometry>
+        <box size="1.2 0.7 0.3" />
+      </geometry>
+      <material name="chassis_color">
+        <color rgba="0.95 0.36 0.04 1" />
+      </material>
+    </visual>
+    <collision name="chassis">
+      <origin xyz="0 0 0.31" rpy="0 0 0" />
+      <geometry>
+        <box size="1.2 0.7 0.3" />
+      </geometry>
+    </collision>
+    <visual name="counterweight">
+      <origin xyz="-0.43 0 0.55" rpy="0 0 0" />
+      <geometry>
+        <box size="0.34 0.68 0.18" />
+      </geometry>
+      <material name="counterweight_color">
+        <color rgba="0.1 0.12 0.14 1" />
+      </material>
+    </visual>
+    <collision name="counterweight">
+      <origin xyz="-0.43 0 0.55" rpy="0 0 0" />
+      <geometry>
+        <box size="0.34 0.68 0.18" />
+      </geometry>
+    </collision>
+    <visual name="top_cover">
+      <origin xyz="-0.04 0 0.49" rpy="0 0 0" />
+      <geometry>
+        <box size="0.48 0.65 0.06" />
+      </geometry>
+      <material name="top_cover_color">
+        <color rgba="0.95 0.36 0.04 1" />
+      </material>
+    </visual>
+    <collision name="top_cover">
+      <origin xyz="-0.04 0 0.49" rpy="0 0 0" />
+      <geometry>
+        <box size="0.48 0.65 0.06" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="mast_link">
+    <inertial>
+      <origin xyz="0.65 0 1.00131783" rpy="0 0 0" />
+      <mass value="28" />
+      <inertia ixx="14.40276067544018" iyy="12.274912613424675" izz="2.174514728682171" ixy="0.0" ixz="-9.860761315262648e-32" iyz="0.0" />
+    </inertial>
+    <visual name="left_rail">
+      <origin xyz="0.65 0.3 1" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1 0.08 1.9" />
+      </geometry>
+      <material name="left_rail_color">
+        <color rgba="0.1 0.12 0.14 1" />
+      </material>
+    </visual>
+    <collision name="left_rail">
+      <origin xyz="0.65 0.3 1" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1 0.08 1.9" />
+      </geometry>
+    </collision>
+    <visual name="right_rail">
+      <origin xyz="0.65 -0.3 1" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1 0.08 1.9" />
+      </geometry>
+      <material name="right_rail_color">
+        <color rgba="0.1 0.12 0.14 1" />
+      </material>
+    </visual>
+    <collision name="right_rail">
+      <origin xyz="0.65 -0.3 1" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1 0.08 1.9" />
+      </geometry>
+    </collision>
+    <visual name="mast_top">
+      <origin xyz="0.65 0 1.91" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1 0.68 0.08" />
+      </geometry>
+      <material name="mast_top_color">
+        <color rgba="0.95 0.36 0.04 1" />
+      </material>
+    </visual>
+    <collision name="mast_top">
+      <origin xyz="0.65 0 1.91" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1 0.68 0.08" />
+      </geometry>
+    </collision>
+    <visual name="mast_bottom">
+      <origin xyz="0.65 0 0.1" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1 0.68 0.08" />
+      </geometry>
+      <material name="mast_bottom_color">
+        <color rgba="0.1 0.12 0.14 1" />
+      </material>
+    </visual>
+    <collision name="mast_bottom">
+      <origin xyz="0.65 0 0.1" rpy="0 0 0" />
+      <geometry>
+        <box size="0.1 0.68 0.08" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="mast_link_joint" type="fixed">
+    <parent link="base_link" />
+    <child link="mast_link" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <link name="front_left_wheel">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="3" />
+      <inertia ixx="0.021699999999999997" iyy="0.0384" izz="0.021699999999999997" ixy="0.0" ixz="0.0" iyz="0.0" />
+    </inertial>
+    <visual name="tire">
+      <origin xyz="0 0 0" rpy="1.57079633 0 0" />
+      <geometry>
+        <cylinder radius="0.16" length="0.1" />
+      </geometry>
+      <material name="tire_color">
+        <color rgba="0.045 0.045 0.05 1" />
+      </material>
+    </visual>
+    <collision name="tire">
+      <origin xyz="0 0 0" rpy="1.57079633 0 0" />
+      <geometry>
+        <cylinder radius="0.16" length="0.1" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="front_left_wheel_joint" type="continuous">
+    <parent link="base_link" />
+    <child link="front_left_wheel" />
+    <origin xyz="0.4 0.36 0.16" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit effort="100" velocity="20" />
+  </joint>
+  <link name="front_right_wheel">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="3" />
+      <inertia ixx="0.021699999999999997" iyy="0.0384" izz="0.021699999999999997" ixy="0.0" ixz="0.0" iyz="0.0" />
+    </inertial>
+    <visual name="tire">
+      <origin xyz="0 0 0" rpy="1.57079633 0 0" />
+      <geometry>
+        <cylinder radius="0.16" length="0.1" />
+      </geometry>
+      <material name="tire_color">
+        <color rgba="0.045 0.045 0.05 1" />
+      </material>
+    </visual>
+    <collision name="tire">
+      <origin xyz="0 0 0" rpy="1.57079633 0 0" />
+      <geometry>
+        <cylinder radius="0.16" length="0.1" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="front_right_wheel_joint" type="continuous">
+    <parent link="base_link" />
+    <child link="front_right_wheel" />
+    <origin xyz="0.4 -0.36 0.16" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit effort="100" velocity="20" />
+  </joint>
+  <link name="rear_left_wheel">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="3" />
+      <inertia ixx="0.021699999999999997" iyy="0.0384" izz="0.021699999999999997" ixy="0.0" ixz="0.0" iyz="0.0" />
+    </inertial>
+    <visual name="tire">
+      <origin xyz="0 0 0" rpy="1.57079633 0 0" />
+      <geometry>
+        <cylinder radius="0.16" length="0.1" />
+      </geometry>
+      <material name="tire_color">
+        <color rgba="0.045 0.045 0.05 1" />
+      </material>
+    </visual>
+    <collision name="tire">
+      <origin xyz="0 0 0" rpy="1.57079633 0 0" />
+      <geometry>
+        <cylinder radius="0.16" length="0.1" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rear_left_wheel_joint" type="continuous">
+    <parent link="base_link" />
+    <child link="rear_left_wheel" />
+    <origin xyz="-0.4 0.36 0.16" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit effort="100" velocity="20" />
+  </joint>
+  <link name="rear_right_wheel">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0" />
+      <mass value="3" />
+      <inertia ixx="0.021699999999999997" iyy="0.0384" izz="0.021699999999999997" ixy="0.0" ixz="0.0" iyz="0.0" />
+    </inertial>
+    <visual name="tire">
+      <origin xyz="0 0 0" rpy="1.57079633 0 0" />
+      <geometry>
+        <cylinder radius="0.16" length="0.1" />
+      </geometry>
+      <material name="tire_color">
+        <color rgba="0.045 0.045 0.05 1" />
+      </material>
+    </visual>
+    <collision name="tire">
+      <origin xyz="0 0 0" rpy="1.57079633 0 0" />
+      <geometry>
+        <cylinder radius="0.16" length="0.1" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="rear_right_wheel_joint" type="continuous">
+    <parent link="base_link" />
+    <child link="rear_right_wheel" />
+    <origin xyz="-0.4 -0.36 0.16" rpy="0 0 0" />
+    <axis xyz="0 1 0" />
+    <limit effort="100" velocity="20" />
+  </joint>
+  <link name="fork_carriage">
+    <inertial>
+      <origin xyz="0.151888889 0 0.145" rpy="0 0 0" />
+      <mass value="18" />
+      <inertia ixx="0.84287" iyy="1.3590666111111112" izz="1.3915299444444447" ixy="0.0" ixz="0.35728000000000004" iyz="0.0" />
+    </inertial>
+    <visual name="left_fork">
+      <origin xyz="0.4 0.13 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.8 0.09 0.035" />
+      </geometry>
+      <material name="left_fork_color">
+        <color rgba="0.35 0.4 0.44 1" />
+      </material>
+    </visual>
+    <collision name="left_fork">
+      <origin xyz="0.4 0.13 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.8 0.09 0.035" />
+      </geometry>
+    </collision>
+    <visual name="right_fork">
+      <origin xyz="0.4 -0.13 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.8 0.09 0.035" />
+      </geometry>
+      <material name="right_fork_color">
+        <color rgba="0.35 0.4 0.44 1" />
+      </material>
+    </visual>
+    <collision name="right_fork">
+      <origin xyz="0.4 -0.13 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.8 0.09 0.035" />
+      </geometry>
+    </collision>
+    <visual name="backrest">
+      <origin xyz="0.015 0 0.225" rpy="0 0 0" />
+      <geometry>
+        <box size="0.035 0.58 0.45" />
+      </geometry>
+      <material name="backrest_color">
+        <color rgba="0.35 0.4 0.44 1" />
+      </material>
+    </visual>
+    <collision name="backrest">
+      <origin xyz="0.015 0 0.225" rpy="0 0 0" />
+      <geometry>
+        <box size="0.035 0.58 0.45" />
+      </geometry>
+    </collision>
+  </link>
+  <joint name="fork_carriage_joint" type="prismatic">
+    <parent link="base_link" />
+    <child link="fork_carriage" />
+    <origin xyz="0.72 0 0.0575" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit effort="6000" velocity="0.3" lower="0" upper="1.35" />
+  </joint>
+</robot>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="WarehouseTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">#195B37</item>
+        <item name="android:statusBarColor">#1E2A24</item>
+        <item name="android:navigationBarColor">#1E2A24</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">#EDF0ED</item>
+    </style>
+</resources>
