@@ -105,9 +105,13 @@ class Dashboard:
                     self.occupied.add(key)
         for row in ('front', 'back'):
             racks = sorted((rack for rack in self.racks.values() if rack['row'] == row),
-                           key=lambda rack: rack['position'])
+                           key=lambda rack: rack['position'], reverse=(row == 'front'))
             for number, rack in enumerate(racks, 1):
                 rack['number'] = number
+                # Front row is viewed from the dock end: the isolated rack
+                # is Rack 1, then the gap, followed by Racks 2, 3 and 4.
+                # Keep the actual model ID and world coordinate unchanged.
+                rack['display_position'] = -rack['position'] if row == 'front' else rack['position']
 
     def update(self, status, detail, phase=None):
         with self.lock:

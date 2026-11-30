@@ -44,7 +44,8 @@ function button(label, cssClass, pressed, disabled, action) {
 
 function renderRackMap(racks, ready) {
   if (!racks.length) return;
-  const positions = racks.map((rack) => Math.round(rack.position));
+  const displayPosition = (rack) => Math.round(rack.display_position ?? rack.position);
+  const positions = racks.map(displayPosition);
   const first = Math.min(...positions);
   const columns = Math.max(...positions) - first + 3;
   for (const row of ["back", "front"]) {
@@ -65,7 +66,7 @@ function renderRackMap(racks, ready) {
       byId("rack-" + rack.id)?.focus();
     });
     tile.id = "rack-" + rack.id;
-    tile.style.gridColumn = `${Math.round(rack.position) - first + 1} / span 3`;
+    tile.style.gridColumn = `${displayPosition(rack) - first + 1} / span 3`;
     tile.setAttribute("aria-label", `${rowName(rack)}, ${rackName(rack)}`);
     if (rack.id === "wall_rack_0") {
       const marker = document.createElement("span");
@@ -95,7 +96,7 @@ function renderControls() {
     control.setAttribute("aria-pressed",String(selection.mode === mode));
   }
   const racks = state.racks;
-  const rowRacks = racks.filter((rack) => rack.row === selection.row);
+  const rowRacks = racks.filter((rack) => rack.row === selection.row).sort((a, b) => a.number - b.number);
   const fallback = rowRacks.find((rack) => rack.id === "wall_rack_0") || rowRacks[0];
   if (!rowRacks.some((rack) => rack.id === selection.rack)) {
     selection.rack = fallback?.id ?? null;

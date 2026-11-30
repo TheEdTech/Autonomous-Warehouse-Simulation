@@ -18,6 +18,20 @@ from warehouse_speed import V2_FAST_CRUISE
 
 
 class V2WarehouseTests(TestCase):
+    def test_front_rack_order_matches_physical_warehouse(self):
+        layout=json.loads((ROOT/'world_layout.json').read_text(encoding='utf-8'))
+        for scene in (layout,v2_layout(layout)):
+            dashboard=Dashboard(scene)
+            front=sorted((r for r in dashboard.state()['racks'] if r['row']=='front'),key=lambda r:r['number'])
+            self.assertEqual([(r['number'],r['id'],r['position']) for r in front],
+                             [(1,'inner_rack_8',8),(2,'inner_rack_m3',-3),
+                              (3,'inner_rack_m6',-6),(4,'inner_rack_m9',-9)])
+            self.assertEqual([r['display_position'] for r in front],[-8,3,6,9])
+            self.assertEqual(dashboard.bays['inner_rack_8',1,2][2],[11.5,8])
+            back=sorted((r for r in dashboard.state()['racks'] if r['row']=='back'),key=lambda r:r['number'])
+            self.assertEqual([r['display_position'] for r in back],[-9,-6,-3,0,3,6,9])
+            self.assertEqual(back[3]['id'],'wall_rack_0')
+
     def test_compact_stream_matches_isolated_v2_camera_workload(self):
         self.assertEqual(camera_render_settings('compact'), (320, 180, 20, 15))
         for reduced in (False, True):
