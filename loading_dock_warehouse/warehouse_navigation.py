@@ -16,15 +16,19 @@ from sensor_msgs.msg import LaserScan
 from warehouse_map import WarehouseMapPublisher
 from warehouse_sensors import LIDAR_FRAME, LIDAR_TOPIC
 from warehouse_docking import choose_pickup_handoff, grid_clear
+from warehouse_speed import (STANDARD, FAST, BOOST, TURBO, V2_FAST_CRUISE, nav_speed_profile,
+                             limit_cruise, write_mission_costmap_overrides)
 
 
 CMD_TOPIC = '/warehouse/nav2_cmd_vel'
 ODOM_TOPIC = '/forklift/odom'
-LOADED_NAV_SPEED = .40
-FAST_NAV_SPEED = .88
-FAST_LOADED_NAV_SPEED = .60
-BOOST_NAV_SPEED = 1.10
-BOOST_LOADED_NAV_SPEED = .72
+LOADED_NAV_SPEED = STANDARD.loaded
+FAST_NAV_SPEED = FAST.empty
+FAST_LOADED_NAV_SPEED = FAST.loaded
+BOOST_NAV_SPEED = BOOST.empty
+BOOST_LOADED_NAV_SPEED = BOOST.loaded
+TURBO_NAV_SPEED = TURBO.empty
+TURBO_LOADED_NAV_SPEED = TURBO.loaded
 FAST_ANGULAR_SPEED = .46
 STAGING_DISTANCE = .55
 EMPTY_FOOTPRINT = (-.65, 1.60, .55)
@@ -51,45 +55,17 @@ def shelf_handoff_pose(approach, row, shelf_center_y=None):
     return x - STAGING_DISTANCE, y, 0.
 
 
-def write_mission_costmap_overrides(directory, *, fast=False, boost=False):
-    """Give the global planner an earlier incentive to steer around obstacles."""
-    path = directory / 'mission_costmaps.yaml'
-    parameters = '''global_costmap:
-  global_costmap:
-    ros__parameters:
-      inflation_layer:
-        inflation_radius: 1.85
-        cost_scaling_factor: 1.6
-controller_server:
-  ros__parameters:
-    FollowPath:
-      use_cost_regulated_linear_velocity_scaling: true
-      cost_scaling_dist: 0.85
-      cost_scaling_gain: 1.0
-      inflation_cost_scaling_factor: 3.0
-'''
-    if fast:
-        cruise = BOOST_NAV_SPEED if boost else FAST_NAV_SPEED
-        parameters += f'''      desired_linear_vel: {cruise:.2f}
-      use_velocity_scaled_lookahead_dist: true
-      lookahead_time: 1.5
-      min_lookahead_dist: 0.85
-      max_lookahead_dist: 1.20
-      approach_velocity_scaling_dist: 1.05
-      regulated_linear_scaling_min_radius: 1.60
-      rotate_to_heading_min_angle: 1.58
-'''
-    path.write_text(parameters, encoding='utf-8')
-    return path
-
-
 class WarehouseNavigation:
-    def __init__(self, node, world, processes, *, mission=False, fast=False, boost=False):
+    def __init__(self, node, world, processes, *, mission=False, fast=False, boost=False, turbo=False,
+                 v2_fast_cruise=False):
         self.node = node
         self.processes = processes
         self.fast = fast
-        self.loaded_speed = (BOOST_LOADED_NAV_SPEED if boost else
-                             FAST_LOADED_NAV_SPEED if fast else LOADED_NAV_SPEED)
+        self.turbo = turbo
+        self.v2_fast_cruise = v2_fast_cruise
+        profile = V2_FAST_CRUISE if v2_fast_cruise else nav_speed_profile(fast=fast, boost=boost, turbo=turbo)
+        self.empty_speed = profile.empty
+        self.loaded_speed = profile.loaded
         self.map = WarehouseMapPublisher(node, navigation_world=world)
         self.action = ActionClient(node, NavigateToPose, '/navigate_to_pose')
         self.command = (0., 0.)
@@ -251,8 +227,9 @@ class WarehouseNavigation:
             if self.node.require_load:
                 self.node.check_load()
                 # Preserve curvature so the executed turn follows Nav2's path.
-                scale = min(1., self.loaded_speed / max(abs(linear), self.loaded_speed))
-                linear, angular = linear*scale, angular*scale
+                linear, angular = limit_cruise(linear, angular, self.loaded_speed)
+            elif (self.turbo or self.v2_fast_cruise) and abs(linear) > self.empty_speed:
+                linear, angular = limit_cruise(linear, angular, self.empty_speed)
             if self.fast and abs(angular) > FAST_ANGULAR_SPEED:
                 scale = FAST_ANGULAR_SPEED / abs(angular)
                 linear, angular = linear*scale, angular*scale

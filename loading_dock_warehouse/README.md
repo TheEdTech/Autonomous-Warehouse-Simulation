@@ -5,6 +5,60 @@ across the back, packing and wrapping on the left, storage racks on the right,
 central staging bays and a broad crossing aisle. This is a first simulation
 model with simple coloured geometry, not a photorealistic replica of the image.
 
+## Forklift V2 full warehouse trial
+
+```bash
+python3 auto_pick_and_place.py --forklift v2 --web --v2-fast-cruise --camera-quality compact
+```
+
+V2 uses the tested two-stage mast, approved V2 aisle speeds and Fast Lift,
+including 0.13 m/s shelf insertion/withdrawal. All four shelf levels
+are selectable for unoccupied slots. V1 remains the default. Start with
+Box 3, Back row, Rack 4, Level 1, Slot 2: this full storage mission passed
+live with verified loaded navigation, shelf delivery and return to parking.
+Higher-level combined warehouse missions need further verification. See
+[the V2 test guide](FORKLIFT_V2_PREVIEW.md) for details and limitations.
+
+Compact streaming uses the same low-resolution camera render rates as
+the successful isolated navigation test and keeps Gazebo visible, while
+RViz starts with its duplicate camera displays disabled. The terminal
+reports the simulation real-time factor every 10 seconds in V2 mode.
+Use `balanced` or `hd` to compare higher-resolution camera streams.
+
+The approved V2 warehouse cruise settings are 0.88 m/s unloaded and
+0.60 m/s loaded with `--v2-fast-cruise`. Do not change these without a
+new speed request. To test the next upgrade in a separate Gazebo world:
+
+```bash
+python3 run_forklift_v2_lift_test.py --retrieve-level 1
+```
+
+The physical shelf retrieval and dispatch test supports Levels 1-4;
+begin with Level 1. The existing warehouse storage mode is unchanged.
+
+All four isolated retrieval trials have now passed. To launch the full
+warehouse Store/Retrieve pilot with the three proposed dispatch bays:
+
+```bash
+python3 auto_pick_and_place.py --forklift v2 --web --v2-fast-cruise --retrieval --camera-quality compact
+```
+
+For the first combined mission choose Retrieve Box, Back row, Rack 4,
+Level 1, Slot 1, Dispatch D1. The six loading bays remain available in
+Store Box mode. Occupied dispatch bays are reserved until the simulation
+is reset. See [the V2 test guide](FORKLIFT_V2_PREVIEW.md) for details.
+
+The retrieval pilot now keeps unselected shelf stock in a single static
+collision envelope per slot, with the original visuals. It activates
+only the chosen pallet/carton pair with full collision geometry before
+pickup. This reduces the physics workload without changing the approved
+speeds, cameras or dispatch layout. Verify the real-time factor in Gazebo
+after restarting. The latest live sample reached about 0.289x, compared
+with about 0.323x in the storage-only run. Retrieval and loaded navigation
+to D3 succeeded, but dispatch docking stopped at a 45.6 mm lateral error
+(45 mm limit). This remains an experimental pilot, not a completed
+warehouse dispatch workflow.
+
 ## Live LiDAR mapping and fork camera in RViz2
 
 Install SLAM Toolbox and Nav2 in Ubuntu if they are missing.
@@ -244,6 +298,24 @@ pickup departs directly; shelf withdrawal remains mandatory.
 The faster Nav2 controller follows curves for smaller heading changes and
 can pivot for sharper ones. Fork entry and shelf withdrawal use the
 precision speeds. A docking stop reports lateral and heading error.
+
+### Turbo simulated aisle cruise (experimental)
+
+After verifying a complete Boost mission, try:
+
+```bash
+python3 auto_pick_and_place.py --web --fast --boost --turbo --camera-quality hd
+```
+
+Turbo keeps the Boost precision, lift, turning, braking, collision checks
+and load verification settings. It increases only the Nav2 aisle cruise
+targets to 1.30 m/s unloaded and 0.85 m/s loaded (4.68 and 3.06 km/h
+respectively, in simulation time). Obstacle and curvature regulation may
+command lower speeds. This is an experimental Gazebo-only profile, not
+a setting validated for a physical forklift. Omit `--turbo` to return to Boost.
+Observe the unloaded aisle travel first, then verify a complete
+pickup/place/return mission with normal obstacle checking before relying
+on the new profile.
 
 ## Warehouse Control browser dashboard
 
@@ -639,6 +711,53 @@ the same dashboard; restart the updated Windows `warehouse_phone.py`
 relay as well. No new APK is required. The QR read-only guest pages keep
 their existing snapshot API for bandwidth and access isolation.
 
+### Experimental HD60 profile
+
+```bash
+python3 auto_pick_and_place.py --web --fast --boost --camera-quality hd60
+```
+
+HD60 requests 1280 x 720 at 60 frames per simulation second on both
+cameras. When native Gazebo sensor bindings are available, RGB samples go
+straight to the bounded JPEG workers, avoiding the 25 Hz ROS relay timer.
+LiDAR, depth and ROS image publication retain the existing relay cadence.
+If native bindings are unavailable, the dashboard continues using the ROS
+bridge. Check the measured source FPS on each camera; 60 FPS is a target,
+not a guarantee. If the simulation slows down or LiDAR/SLAM becomes unreliable,
+return to `--camera-quality hd` while investigating the cause.
+
+### Low-latency phone camera mode
+
+Restart the Windows relay and refresh the phone dashboard:
+
+```powershell
+python warehouse_phone.py --internet
+```
+
+The default `--camera-mode smooth` now sends only the newest frame for each
+camera, at up to 20 requests per second, adapting to the measured source FPS.
+It resizes HD images to approximately 480p on Windows and compresses them
+once per distinct frame, leaving the desktop HD stream and Gazebo sensor
+settings unchanged. The browser does not queue video history or download
+unchanged frames repeatedly. Windows requires Pillow for this mode
+(`python -m pip install Pillow`).
+
+Use `--camera-mode hd` to retain the original resolution with latest-frame
+delivery, or `--camera-mode stream` for the original full MJPEG behavior.
+These settings apply to the authenticated phone operator dashboard; guest
+viewer access and its existing snapshot behavior are unchanged.
+
+Smooth and HD modes use one bounded, reconnecting background feed per camera
+on Windows, capped at 20 FPS upstream. The phone receives cached latest
+frames without making a new WSL request for every image. Each phone browser
+request waits up to half a second for the next distinct frame, waking as soon
+as it arrives rather than waiting for a fixed polling interval. On a brief outage,
+the last frame remains visible for up to eight seconds with a clear
+reconnecting/waiting label; it is never marked live while stale. Restart
+both the Ubuntu simulator and Windows relay to activate the complete update.
+If the simulator itself delivers few frames, try the existing `balanced`
+rendering profile to compare actual source FPS.
+
 Encoding runs off the mission callback in two bounded latest-frame
 workers; older unencoded frames are discarded. Streams have bounded
 capacity and stop when the camera is stale. Physical mission control,
@@ -646,3 +765,30 @@ obstacle checking, sensor depth/calibration and the original speed
 profiles are unchanged. MJPEG is the first, compatible streaming stage;
 WebRTC/H.264 and hardware encoding are future work after a measured
 Gazebo performance test.
+
+## Simulation performance mode
+
+Keep the 720p camera resolution and the same robot/navigation speed profile,
+but reduce rendering and duplicate presentation work:
+
+```bash
+python3 auto_pick_and_place.py --web --fast --boost --camera-quality hd --performance
+```
+
+This explicitly requests 30 simulated FPS rather than 60, runs Gazebo
+headlessly, and opens RViz with the LiDAR map, Nav2 costmap, TF, and planned
+path still enabled. RViz's two camera displays start disabled and its
+display rate is set to 15 FPS. Both camera feeds remain available on
+the desktop browser and the phone. When available, native Gazebo bindings
+feed the existing JPEG encoder directly; ROS sensor publishing continues
+unchanged. The original world, collision geometry, physics, sensor
+configuration (apart from the selected camera profile), and motion
+controllers are unchanged.
+
+The terminal periodically reports the observed simulation real-time factor
+(1.0x means simulated and wall-clock time advance equally). Compare against
+the same mission stage before optimization, together with the camera
+wall-clock FPS in `web_logs/gazebo_trial.log`. Use `--camera-quality hd60`
+with `--performance` to compare the 60 FPS simulation target, or remove
+`--performance` to restore the normal Gazebo and RViz windows. To place
+obstacles interactively using Gazebo's GUI, use the normal viewer mode.

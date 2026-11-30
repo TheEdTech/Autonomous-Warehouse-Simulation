@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """One-command physical pickup/placement in the existing warehouse.
 
-Uses known model positions, not camera detection or Nav2. Models are never moved
-by the script: wheel commands and the force-controlled lift do all handling.
+Uses known model positions for precise handling and optionally Nav2 for aisle
+navigation. Models are never teleported: wheel and lift commands do all handling.
 """
 import argparse
 from functools import partial
@@ -29,6 +29,7 @@ from warehouse_sensor_relay import (
     load_gazebo_sensor_bindings, scan_hits,
 )
 from warehouse_sensors import CAMERA_TOPIC, DRIVING_IMAGE_TOPIC, LIDAR_FRAME, LIDAR_TOPIC, SENSOR_BRIDGES
+from warehouse_speed import STANDARD, V2_FAST_CRUISE, nav_speed_profile
 
 
 def arguments():
@@ -46,20 +47,30 @@ def arguments():
                       help='Run the live browser dashboard and accept missions from localhost.')
     parser.add_argument('--nav2', action='store_true',
                         help='Use Nav2 for aisle travel during --two-boxes, with RViz.')
+    parser.add_argument('--forklift', choices=['v1', 'v2'], default='v1',
+                        help='Select V2 for isolated tests or the experimental full web warehouse.')
     parser.add_argument('--fast', action='store_true',
                         help='Use higher aisle and lift speeds for the two-box Nav2 mission.')
     parser.add_argument('--boost', action='store_true',
                         help='Experimental higher speeds; requires --fast. Omit for the previous fast profile.')
+    parser.add_argument('--turbo', action='store_true',
+                        help='Experimental simulated aisle cruise upgrade; requires --fast --boost. Precision motions stay at Boost.')
+    parser.add_argument('--v2-fast-cruise', action='store_true',
+                        help='Experimental V2 web-only aisle cruise at 0.88 m/s empty and 0.60 loaded; precision handling remains Standard.')
+    parser.add_argument('--retrieval', action='store_true',
+                        help='Opt-in V2 warehouse shelf retrieval and dispatch pilot.')
     parser.add_argument('--legacy-handling', action='store_true',
                         help='Use the previous positioning and mandatory pickup withdrawal for comparison.')
     parser.add_argument('--rviz', action='store_true',
                         help='Launch RViz2 3D visualization dashboard alongside Gazebo.')
     parser.add_argument('--rviz-only', action='store_true',
                         help='Show only RViz2 and run Gazebo physics and sensors without its 3D window.')
+    parser.add_argument('--performance', action='store_true',
+                        help='Web performance mode: headless Gazebo and lightweight RViz map; cameras stay on the web and phone.')
     parser.add_argument('--render-backend', choices=['auto', 'system', 'software', 'nvidia'], default='nvidia',
                         help='Dashboard rendering. Defaults to hardware-accelerated NVIDIA GPU.')
-    parser.add_argument('--camera-quality', choices=['economy', 'balanced', 'hd'], default='economy',
-                        help='Camera rendering profile. HD: 720p/30 simulated FPS; balanced: 480p/30.')
+    parser.add_argument('--camera-quality', choices=['economy', 'compact', 'balanced', 'hd', 'hd60'], default='economy',
+                        help='Camera rendering profile. Compact: 180p stream at 20/15 simulated FPS; HD: 720p/30, HD60: 720p/60, balanced: 480p/30.')
     parser.add_argument('--windowed-sensors', action='store_true',
                         help='Use the original Gazebo rendering context instead of headless EGL.')
     parser.add_argument('--ros-middleware', choices=['auto', 'system'], default='auto',
@@ -68,16 +79,30 @@ def arguments():
     parser.add_argument('--level', type=int, choices=[1, 2], default=2)
     parser.add_argument('--plan-only', action='store_true', help='Print route without ROS or Gazebo.')
     args = parser.parse_args()
+    if args.forklift == 'v2' and not (args.nav2_test or args.sensor_check or args.web):
+        parser.error('--forklift v2 requires --nav2-test, --sensor-check or --web.')
+    if args.forklift == 'v2' and args.web and (args.fast or args.boost or args.turbo or args.legacy_handling):
+        parser.error('V2 warehouse uses Standard/direct handling; use --v2-fast-cruise to test faster aisles.')
+    if args.v2_fast_cruise and not (args.forklift == 'v2' and args.web):
+        parser.error('--v2-fast-cruise requires --forklift v2 --web.')
+    if args.retrieval and not (args.forklift == 'v2' and args.web):
+        parser.error('--retrieval requires --forklift v2 --web.')
+    if args.performance:
+        if not args.web:
+            parser.error('--performance requires --web.')
+        args.rviz_only = True
     if args.web:
         args.nav2 = True
     if args.nav2 and not (args.two_boxes or args.web):
         parser.error('--nav2 requires --two-boxes or --web. Use --nav2-test for the unloaded aisle test.')
-    if args.fast and not args.nav2:
+    if args.fast and not args.nav2 and not (args.forklift == 'v2' and args.nav2_test):
         parser.error('--fast requires --two-boxes --nav2 or --web.')
     if args.boost and not args.fast:
         parser.error('--boost requires --fast with Nav2.')
-    if args.camera_quality != 'economy' and not args.web:
-        parser.error('--camera-quality balanced/hd requires --web.')
+    if args.turbo and not args.boost:
+        parser.error('--turbo requires --fast --boost with Nav2.')
+    if args.camera_quality != 'economy' and not args.web and args.forklift != 'v2':
+        parser.error('--camera-quality compact/balanced/hd/hd60 requires --web.')
     if args.rviz_only and args.windowed_sensors:
         parser.error('--rviz-only requires headless sensors. Remove --windowed-sensors.')
     return args
@@ -223,6 +248,20 @@ def dashboard_environment(mode):
     return env, use_software
 
 
+def prepare_performance_rviz(source, destination):
+    """Make a temporary map-focused RViz config; leave the original untouched."""
+    import yaml
+    config = yaml.safe_load(source.read_text(encoding='utf-8'))
+    manager = config['Visualization Manager']
+    manager['Global Options']['Frame Rate'] = 15
+    for display in manager['Displays']:
+        if display.get('Class') == 'rviz_default_plugins/Image':
+            display['Enabled'] = False
+            display['Value'] = False
+    destination.write_text(yaml.safe_dump(config, sort_keys=False), encoding='utf-8')
+    return destination
+
+
 class GazeboGui:
     """Give the separate viewer one software-rendering retry after a crash."""
 
@@ -322,22 +361,68 @@ def start_costmap(root, log, processes, *, navigate=False, costmap_overrides=Non
 
 def main():
     args = arguments()
+    speed_profile = (V2_FAST_CRUISE if args.v2_fast_cruise else
+                     nav_speed_profile(fast=args.fast, boost=args.boost, turbo=args.turbo))
     root = Path(__file__).resolve().parent
+    v2 = args.forklift == 'v2'
+    v2_mission = v2 and args.web
+    v2_test = v2 and not args.web
+    map_focused_rviz = args.performance or (v2_mission and args.camera_quality == 'compact')
+    if v2:
+        from build_forklift_v2_nav_test import (
+            build as build_v2_navigation_world, V2_LIDAR_POSITION, V2_START, V2_GOAL,
+            build_warehouse as build_v2_warehouse, V2_RETURN_WAYPOINTS, mast_retracted,
+        )
+    if v2_mission:
+        from warehouse_v2_integration import (
+            v2_layout, baseline, MAX_LIFT_TRAVEL, LOADED_TRAVEL_HEIGHT, MAX_TURN_SPEED,
+            LOADED_APPROACH_SPEED, EMPTY_REPOSITION_SPEED, SHELF_INSERT_SPEED, EMPTY_WITHDRAW_SPEED,
+            split_lift_target, step_toward, lift_rates, shelf_targets, motion_allowed,
+        )
     layout = json.loads((root / 'world_layout.json').read_text(encoding='utf-8'))
+    if v2_mission:
+        layout = v2_layout(layout)
+    if args.retrieval:
+        from warehouse_retrieval import retrieval_layout, dispatch_supported, activate_stock
+        layout = retrieval_layout(layout)
     if args.nav2_test:
         plan = {'mode': 'nav2_test', 'goal_pose': [.30, 2.50, 0.]}
+    elif v2_test and args.sensor_check:
+        plan = {'mode': 'sensor_check'}
     elif args.web:
-        plan = {'mode': 'web', 'speed_profile': 'boost' if args.boost else 'fast' if args.fast else 'standard'}
+        plan = {'mode': 'web', 'speed_profile': speed_profile.name}
         plan['handling_profile'] = 'legacy' if args.legacy_handling else 'direct'
         plan['camera_quality'] = args.camera_quality
+        if args.performance:
+            plan['performance'] = 'headless_gazebo_map_rviz'
+        elif map_focused_rviz:
+            plan['performance'] = 'gazebo_viewer_map_rviz'
     elif args.two_boxes:
         plan = make_two_box_plan(layout, (6, 5), args.row, args.level)
         if args.nav2:
             plan['aisle_navigation'] = 'nav2'
-            plan['speed_profile'] = 'boost' if args.boost else 'fast' if args.fast else 'standard'
+            plan['speed_profile'] = speed_profile.name
             plan['handling_profile'] = 'legacy' if args.legacy_handling else 'direct'
     else:
         plan = make_plan(layout, args.pickup, args.row, args.level)
+    if v2_test:
+        plan.update(forklift='v2', environment='isolated_obstacle_arena',
+                    speed_profile=speed_profile.name, camera_quality=args.camera_quality,
+                    start_pose=list(V2_START))
+        if args.nav2_test:
+            plan.update(goal_pose=list(V2_GOAL), return_pose=list(V2_START),
+                        return_waypoints=[list(pose) for pose in V2_RETURN_WAYPOINTS])
+    elif v2_mission:
+        plan.update(forklift='v2', environment='full_warehouse', speed_profile=speed_profile.name,
+                    baseline=baseline())
+        if args.v2_fast_cruise:
+            plan['active_speed_settings'] = baseline(speed_profile)
+        if args.retrieval:
+            plan.update(retrieval_enabled=True, shelf_load_count=len(layout['shelf_stock']),
+                        dispatch_bays=layout['dispatch_bays'], shelf_physics='on_demand',
+                        parked_stock_geometry='single_static_envelope')
+    if args.turbo:
+        plan['nav2_cruise_mps'] = {'empty': speed_profile.empty, 'loaded': speed_profile.loaded}
     if args.plan_only:
         print(json.dumps(plan, indent=2))
         return 0
@@ -363,16 +448,97 @@ def main():
     class WarehouseTrial(Trial):
         def __init__(self, logs, processes, load_models, gazebo_commands):
             super().__init__(logs, processes, load_models, live_dashboard=live_dashboard,
-                             gazebo_commands=gazebo_commands)
+                             gazebo_commands=gazebo_commands,
+                             visualizer_options={'lidar_position': V2_LIDAR_POSITION, 'isolated': v2_test}
+                             if v2 else None)
+            if v2:
+                from std_msgs.msg import Float64
+                self.mast_pub = self.create_publisher(Float64, '/forklift/mast_cmd', 10)
+                self.v2_mast = self.v2_carriage = None
+                self.v2_joint_stamp = 0.
+                self.v2_shelf_precision = False
+            self.v2_warehouse = v2_mission
             self.plan = plan
             self.timing_sample = None
             self.observed_real_time_factor = None
+            self.last_performance_report = time.monotonic()
             if plan.get('mode') == 'two_boxes':
                 self.active_pallet = plan['box1']['pickup']['pallet_model']
                 self.active_box = plan['box1']['pickup']['box_model']
             elif 'pickup' in plan:
                 self.active_pallet = plan['pickup']['pallet_model']
                 self.active_box = plan['pickup']['box_model']
+
+        def on_joints(self, msg):
+            super().on_joints(msg)
+            if v2:
+                positions = {n.split('::')[-1]: v for n, v in zip(msg.name, msg.position)}
+                if 'mast_extension_joint' in positions and 'fork_carriage_joint' in positions:
+                    self.v2_mast = positions['mast_extension_joint']
+                    self.v2_carriage = positions['fork_carriage_joint']
+                    self.v2_joint_stamp = time.monotonic()
+                    self.lift = self.v2_mast+self.v2_carriage
+
+        def fresh(self):
+            return super().fresh() and (not v2 or (
+                self.v2_mast is not None and self.v2_carriage is not None
+                and time.monotonic()-self.v2_joint_stamp < 1.5))
+
+        def publish(self, stop=False):
+            if v2_mission:
+                from geometry_msgs.msg import Twist
+                from std_msgs.msg import Float64
+                if not rclpy.ok():
+                    if stop and self.gazebo_commands is not None:
+                        _, carriage = split_lift_target(max(0., min(MAX_LIFT_TRAVEL, self.sent_lift)))
+                        self.gazebo_commands.publish(0., 0., carriage)
+                    return
+                linear, angular = (0., 0.) if stop else self.motion
+                if not stop and (abs(linear) > 1e-6 or abs(angular) > 1e-6):
+                    fast_cruise = (args.v2_fast_cruise
+                                   and getattr(getattr(self, 'navigation', None), 'enabled', False))
+                    if not self.v2_shelf_precision:
+                        from warehouse_speed import limit_cruise
+                        profile = speed_profile if fast_cruise else STANDARD
+                        limit = profile.loaded if self.require_load else profile.empty
+                        linear, angular = limit_cruise(linear, angular, limit)
+                        if abs(angular) > MAX_TURN_SPEED:
+                            scale = MAX_TURN_SPEED/abs(angular)
+                            linear, angular = linear*scale, angular*scale
+                    if (not self.fresh() or not motion_allowed(
+                            self.v2_mast, self.v2_carriage, linear, angular, self.goal,
+                            loaded=self.require_load, precision=self.v2_shelf_precision,
+                            fast_cruise=fast_cruise)):
+                        self.motion = (0., 0.)
+                        self.publish(stop=True)
+                        raise RuntimeError('V2 motion interlock: lift position, feedback or speed outside permitted travel.')
+                dt = (0. if self.sim_time is None or self.lift_ramp_stamp is None
+                      else self.sim_time-self.lift_ramp_stamp)
+                self.lift_ramp_stamp = self.sim_time
+                if not stop:
+                    self.sent_lift = step_toward(self.sent_lift, self.goal, dt, self.lift_rates)
+                mast, carriage = split_lift_target(max(0., min(MAX_LIFT_TRAVEL, self.sent_lift)))
+                msg = Twist()
+                msg.linear.x, msg.angular.z = linear, angular
+                self.vel.publish(msg)
+                self.mast_pub.publish(Float64(data=mast))
+                self.lifter.publish(Float64(data=carriage))
+                if self.gazebo_commands is not None:
+                    sent = self.gazebo_commands.publish(linear, angular, carriage)
+                    if not sent and not stop:
+                        raise RuntimeError('Gazebo Transport could not publish V2 wheel/carriage commands.')
+                return
+            if v2_test:
+                from std_msgs.msg import Float64
+                self.goal = 0.
+                if not stop and any(abs(v) > 1e-6 for v in self.motion):
+                    if not self.fresh() or not mast_retracted(self.v2_mast, self.v2_carriage):
+                        self.motion = (0., 0.)
+                        super().publish(stop=True)
+                        raise RuntimeError('V2 mast not retracted or joint feedback stale; aisle movement stopped.')
+                if rclpy.ok():
+                    self.mast_pub.publish(Float64(data=0.))
+            super().publish(stop=stop)
 
         def announce(self, text):
             super().announce(text)
@@ -384,9 +550,16 @@ def main():
             now = time.monotonic()
             if self.sim_time is not None:
                 previous = getattr(self, 'timing_sample', None)
-                if previous and now-previous[0] > .5 and self.sim_time > previous[1]:
+                if previous is None or self.sim_time < previous[1]:
+                    self.timing_sample = (now, self.sim_time)
+                elif now-previous[0] > .5:
                     self.observed_real_time_factor = (self.sim_time-previous[1])/(now-previous[0])
-                self.timing_sample = (now, self.sim_time)
+                    self.timing_sample = (now, self.sim_time)
+                if ((args.performance or v2_mission) and self.observed_real_time_factor is not None
+                        and now-self.last_performance_report >= 10.):
+                    print(f'PERFORMANCE | Real-time factor: {self.observed_real_time_factor:.3f}x '
+                          '(1.0x = real time)', flush=True)
+                    self.last_performance_report = now
             report.update(test='warehouse_pick_place_v6_wheel_contact_fix', plan=plan,
                           shelf_height=plan.get('height'), selected_models=self.model_names,
                           empty_approach_kmh=EMPTY_TRAVEL_SPEED*3.6, empty_return_kmh=None,
@@ -399,7 +572,18 @@ def main():
                           navigation_feedback=getattr(self, 'navigation_feedback', None))
             if live_dashboard:
                 report.update(sensor_status=getattr(self, 'sensor_status', None),
-                              render_backend='software' if software_rendering else 'system')
+                              render_backend='software' if software_rendering else 'system',
+                              render_backend_requested=args.render_backend)
+            if v2:
+                report.update(mast_extension_m=self.v2_mast, carriage_travel_m=self.v2_carriage,
+                              mast_retracted=mast_retracted(self.v2_mast, self.v2_carriage))
+            if v2_mission:
+                report.update(test='warehouse_forklift_v2', speed_profile=baseline(speed_profile),
+                              empty_approach_kmh=EMPTY_REPOSITION_SPEED*3.6,
+                              loaded_travel_kmh=speed_profile.loaded*3.6,
+                              empty_return_kmh=speed_profile.empty*3.6,
+                              travel_speed=speed_profile.loaded, pickup_speed=EMPTY_REPOSITION_SPEED,
+                              shelf_precision=self.v2_shelf_precision)
             if hasattr(self, 'navigation'):
                 report.update(nav2_paths=self.navigation.path_count,
                               peak_aisle_deviation_m=self.navigation.peak_detour,
@@ -438,24 +622,31 @@ def main():
             raise RuntimeError('Measured base did not stop under a zero velocity command; refusing to pivot while rolling.')
 
         def lift_to(self, target, loaded=False):
-            if not 0. <= target <= 1.35:
+            if not 0. <= target <= (MAX_LIFT_TRAVEL if v2_mission else 1.35):
                 raise RuntimeError('Requested height exceeds the mast travel.')
             self.motion = (0., 0.)
             self.goal = target
             self.lift_rates = ((LOADED_LIFT_RATE, LOADED_LOWER_RATE) if loaded
                                else (EMPTY_LIFT_RATE, EMPTY_LOWER_RATE))
-            if args.fast:
+            if v2_mission:
+                self.lift_rates = lift_rates(loaded, fast_lift=loaded)
+            elif args.fast:
                 self.lift_rates = (.18, .15) if loaded else (.23, .30)
             if args.boost:
                 self.lift_rates = (.20, .17) if loaded else (.26, .30)
             rate = self.lift_rates[0] if target > self.lift else self.lift_rates[1]
-            deadline = time.monotonic() + max(45., abs(target - self.lift) / rate * 5 + 15)
+            deadline = time.monotonic() + max(45., abs(target - self.lift) / rate * (12 if v2_mission else 5) + 15)
             began = time.monotonic()
             initial = self.lift
             stable = None
             while time.monotonic() < deadline:
                 self.tick()
-                if abs(self.lift - target) < .008:
+                reached = abs(self.lift - target) < .008
+                if v2_mission:
+                    mast, carriage = split_lift_target(target)
+                    reached = (reached and abs(self.sent_lift-target) < .002
+                               and abs(self.v2_mast-mast) < .025 and abs(self.v2_carriage-carriage) < .025)
+                if reached:
                     stable = stable or time.monotonic()
                     if time.monotonic() - stable > .6:
                         return
@@ -507,6 +698,8 @@ def main():
                         command = turn_command(error, rate, self.require_load, boost)
                 else:
                     stalled_since = None
+                if v2_mission:
+                    command = max(-MAX_TURN_SPEED, min(MAX_TURN_SPEED, command))
                 self.motion = (0., command)
                 self.turn_feedback = dict(target_degrees=math.degrees(heading),
                     measured_degrees=math.degrees(h), error_degrees=math.degrees(error),
@@ -537,8 +730,12 @@ def main():
                     pass
 
         def travel_aisle(self, waypoints, approach, label, *, parking=False, pickup=False,
-                         shelf_row=None, shelf_center_y=None):
+                         shelf_row=None, shelf_center_y=None, retrieval=False, dispatch=False):
             """Give Nav2 one approach goal or follow the scripted waypoints."""
+            if v2_mission:
+                target = LOADED_TRAVEL_HEIGHT if self.require_load else 0.
+                if abs(self.lift-target) > .008 or abs(self.goal-target) > .002:
+                    self.lift_to(target, loaded=self.require_load)
             if not args.nav2:
                 self.set_route(waypoints)
                 for target in waypoints if parking else waypoints[:-1]:
@@ -549,13 +746,13 @@ def main():
 
             # A loaded turn towards a shelf belongs at the end of the
             # narrow rear corridor, not inside a curved Nav2 approach.
-            if not args.legacy_handling and not self.require_load:
+            if not args.legacy_handling and (not self.require_load or dispatch) and not retrieval:
                 exit_y = getattr(self, 'rear_aisle_exit_y', None)
                 if exit_y is not None:
                     self.drive_rear_aisle(exit_y, 'return to the wide opening')
                     self.rear_aisle_exit_y = None
 
-            if not args.legacy_handling and not pickup and not parking and self.require_load:
+            if not args.legacy_handling and not pickup and not parking and not dispatch and (self.require_load or retrieval):
                 entry = rear_aisle_entry_pose(approach, shelf_row or self.plan['row'])
                 if entry is not None:
                     self.navigation.drive_to(entry, f'{label} via rear aisle entrance')
@@ -571,6 +768,8 @@ def main():
             elif parking:
                 x, y = approach
                 goal = (x + STAGING_DISTANCE, y, math.pi)
+            elif dispatch:
+                goal = (*approach, 0.)
             else:
                 goal = shelf_handoff_pose(approach, shelf_row or self.plan['row'], shelf_center_y)
             self.navigation.drive_to(goal, label)
@@ -598,7 +797,8 @@ def main():
                     self.announce(f'REAR AISLE ALIGN | ({point[0]:.2f}, {point[1]:.2f})')
                     if abs(wrap(direction - pose[2])) > .025:
                         self.turn(direction, guarded=True)
-                    self.line(point, 1, .22, braking=.25, heading=direction, guarded=True)
+                    speed = (LOADED_APPROACH_SPEED if self.require_load else EMPTY_REPOSITION_SPEED) if v2_mission else .22
+                    self.line(point, 1, speed, braking=.25, heading=direction, guarded=True)
                     pose = self.base()
                     plan = rear_aisle_straight_plan(
                         pose, destination_y, self.navigation.reference_path_clear,
@@ -615,6 +815,8 @@ def main():
             # Only the next 2m of the route need to be inside the rolling
             # local costmap. The whole reference sweep was validated above.
             speed = (.35 if args.boost else .30 if args.fast else .25)
+            if v2_mission:
+                speed = LOADED_APPROACH_SPEED if self.require_load else EMPTY_REPOSITION_SPEED
             self.line(goal, 1, speed, braking=.25, heading=heading,
                       guarded=True, guard_horizon=2.)
 
@@ -635,6 +837,8 @@ def main():
             speed = LOADED_TRAVEL_SPEED if self.require_load else EMPTY_TRAVEL_SPEED
             if args.nav2:
                 speed = .50 if args.boost else .45 if args.fast else .35
+            if v2_mission:
+                speed = LOADED_APPROACH_SPEED if self.require_load else EMPTY_REPOSITION_SPEED
             sent_speed = 0.
             speed_stamp = self.sim_time
             deadline = time.monotonic() + max(100, length / speed * 6 + 40)
@@ -789,8 +993,9 @@ def main():
                 # Do not pivot to chase the nominal X coordinate.
                 if abs(wrap(heading-self.base()[2])) > .025:
                     self.turn(heading, guarded=True)
-                self.line(goal, 1, (.25 if loaded else .32) if args.boost
-                          else (.22 if loaded else .30), braking=.25,
+                speed = ((LOADED_APPROACH_SPEED if loaded else EMPTY_REPOSITION_SPEED) if v2_mission
+                         else (.25 if loaded else .32) if args.boost else (.22 if loaded else .30))
+                self.line(goal, 1, speed, braking=.25,
                           heading=heading, guarded=True)
             if abs(wrap(self.base()[2])) > .025:
                 self.announce('DOCKING | Final turn towards the load')
@@ -846,10 +1051,10 @@ def main():
 
             insert = [px - 1.19, py]
             approach = [px - 2.7, py]
-            self.line(insert, 1, .24 if args.boost else .22)
+            self.line(insert, 1, EMPTY_REPOSITION_SPEED if v2_mission else .24 if args.boost else .22)
 
             self.announce(f'Lifting: verifying that BOTH {pallet_model} and {box_model} rise')
-            self.lift_to(.16, loaded=True)
+            self.lift_to(LOADED_TRAVEL_HEIGHT if v2_mission else .16, loaded=True)
             self.settle(1.)
             pallet = self.poses[pallet_model]
             box = self.poses[box_model]
@@ -880,7 +1085,7 @@ def main():
                 if departure == 'blocked':
                     raise RuntimeError('Both forward and withdrawal paths are blocked; forklift remains stopped.')
                 self.announce('CLEARANCE FALLBACK | Forward departure blocked; withdrawing straight')
-                self.line(approach, -1, .25 if args.boost else .22 if args.fast else .12,
+                self.line(approach, -1, LOADED_APPROACH_SPEED if v2_mission else .25 if args.boost else .22 if args.fast else .12,
                           braking=.25, guarded=True)
                 return
 
@@ -896,13 +1101,30 @@ def main():
             if args.nav2:
                 self.navigation.map.remove_lifted_load(pallet_model, box_model)
 
+        def shelf_line(self, target, direction):
+            if not v2_mission:
+                self.line(target, direction, (.09 if args.boost else .08) if direction > 0
+                          else (.12 if args.boost else .10))
+                return
+            self.v2_shelf_precision = True
+            try:
+                self.line(target, direction, SHELF_INSERT_SPEED if direction > 0 else EMPTY_WITHDRAW_SPEED)
+                self.brake()
+            finally:
+                self.motion = (0., 0.)
+                self.v2_shelf_precision = False
+                self.publish(stop=True)
+
         def place_load(self, shelf_xy, height, shelf_approach):
             pallet_model = self.active_pallet
             box_model = self.active_box
 
             self.align(shelf_approach)
+            if v2_mission:
+                self.brake()
             self.announce(f'Raising to shelf surface {height:.2f} m')
-            self.lift_to(height + .10, loaded=True)
+            raise_target, release_target = shelf_targets(height) if v2_mission else (height+.10, height+.005)
+            self.lift_to(raise_target, loaded=True)
 
             pallet = self.poses[pallet_model]
             hx, hy, hz = half_extents(pallet[3], (.8, .6, .14))
@@ -910,8 +1132,10 @@ def main():
                 raise RuntimeError(f'Loaded pallet {pallet_model} did not reach the required shelf clearance.')
 
             target = [shelf_xy[0] - self.carry_offset[0], shelf_xy[1] - self.carry_offset[1]]
+            if v2_mission:
+                target[0] -= .025  # Stage 3 mast clearance and pallet support.
             self.announce(f'Inserting {pallet_model} above shelf space ({shelf_xy[0]:.2f}, {shelf_xy[1]:.2f})')
-            self.line(target, 1, .09 if args.boost else .08)
+            self.shelf_line(target, 1)
 
             pallet = self.poses[pallet_model]
             hx, hy, hz = half_extents(pallet[3], (.8, .6, .14))
@@ -920,13 +1144,13 @@ def main():
 
             self.announce(f'Lowering until shelf supports {pallet_model}')
             self.require_load = False
-            self.lift_to(height + .005, loaded=True)
+            self.lift_to(release_target, loaded=True)
             self.settle(2.)
             if not self.supported(pallet_model, box_model, shelf_xy, height):
                 raise RuntimeError(f'Load {pallet_model} has not settled on destination shelf; holding for inspection.')
 
             self.announce('Withdrawing forks without moving the placed load')
-            self.line(shelf_approach, -1, .12 if args.boost else .10)
+            self.shelf_line(shelf_approach, -1)
             self.settle(1.)
             if not self.supported(pallet_model, box_model, shelf_xy, height):
                 raise RuntimeError(f'Load {pallet_model} moved during withdrawal; placement did not pass.')
@@ -940,6 +1164,120 @@ def main():
             self.settle(1.)
             if not self.supported(pallet_model, box_model, shelf_xy, height):
                 raise RuntimeError('Final shelf support check failed.')
+            if args.retrieval:
+                self.navigation.map.mark_load_placed(pallet_model, box_model,
+                                                     self.poses[pallet_model], self.poses[box_model])
+
+        def track_retrieval_load(self, load):
+            """Activate and track only the selected initial shelf pair."""
+            from tf2_msgs.msg import TFMessage
+            from rclpy.qos import qos_profile_sensor_data
+            self.active_pallet, self.active_box = load['pallet_model'], load['box_model']
+            new_names = [n for n in (self.active_pallet,self.active_box) if n not in self.model_names]
+            if new_names:
+                self.brake()
+                for n in new_names:
+                    self.model_names[n] = n
+                    self.create_subscription(TFMessage, '/trial/'+n+'/pose',
+                                             lambda msg, name=n: self.on_pose(name,msg), qos_profile_sensor_data)
+                bridge_topics = ['/trial/'+n+'/pose@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V' for n in new_names]
+                process = subprocess.Popen(['ros2','run','ros_gz_bridge','parameter_bridge', *bridge_topics],
+                                           stdout=log, stderr=subprocess.STDOUT, start_new_session=True)
+                self.processes.append(process)
+                nav2_processes.append(process)
+                if load.get('initial_stock'):
+                    self.announce('RETRIEVAL | Activating selected shelf pallet and carton physics')
+                    def advance(seconds):
+                        start=self.sim_time
+                        deadline=time.monotonic()+60.
+                        while self.sim_time-start<seconds and time.monotonic()<deadline:
+                            self.tick(check=False)
+                        if self.sim_time-start<seconds:
+                            raise RuntimeError('Gazebo clock did not advance during shelf activation.')
+                    activate_stock(load,root/'robot_assets.sdf',temp,advance)
+            self.motion = (0.,0.)
+            deadline = time.monotonic()+60.
+            while not self.fresh() and time.monotonic()<deadline:
+                self.tick(check=False)
+            if not self.fresh():
+                raise RuntimeError('Selected shelf pallet/box feedback unavailable; stopped.')
+
+        def retrieve_load(self, load, row, rack_center_y):
+            p_name, b_name = self.active_pallet, self.active_box
+            shelf_xy, height = load['position_xy_m'], load['height']
+            p0, b0 = self.poses[p_name], self.poses[b_name]
+            hx, hy, hz = half_extents(p0[3], (.8,.6,.14))
+            if (not self.supported(p_name,b_name,shelf_xy,height)
+                    or abs(p0[1]-shelf_xy[1])+hy >= .36 or abs(yaw(p0[3])) > .04):
+                raise RuntimeError('Selected pallet is not correctly seated in its shelf slot.')
+            approach = [shelf_xy[0]-2.7,p0[1]]
+            self.travel_aisle([],approach,'shelf retrieval approach',shelf_row=row,
+                              shelf_center_y=rack_center_y,retrieval=True)
+            self.align(approach)
+            self.brake()
+            if math.dist(self.poses[p_name][:3],p0[:3]) > .025:
+                raise RuntimeError('Selected pallet moved before retrieval.')
+            raise_target, engage_target = shelf_targets(height)
+            self.announce(f'RETRIEVE | Raise empty forks under shelf at {height:.2f} m')
+            self.lift_to(engage_target)
+            self.shelf_line([p0[0]-1.18,p0[1]],1)
+            self.settle(.5)
+            if (math.dist(self.poses[p_name][:3],p0[:3]) > .025
+                    or not self.supported(p_name,b_name,shelf_xy,height)):
+                raise RuntimeError('Pallet shifted during fork insertion; holding for inspection.')
+            self.announce('RETRIEVE | Lifting pallet and box above the deck')
+            self.lift_to(raise_target, loaded=True)
+            self.settle(.6)
+            p, b = self.poses[p_name],self.poses[b_name]
+            hx,hy,hz=half_extents(p[3],(.8,.6,.14))
+            if (p[2]-hz < height+.035 or b[2]-b0[2] < .035
+                    or math.dist(p[:2],p0[:2]) > .06 or not box_on_pallet(p,b)):
+                raise RuntimeError('Pallet and box did not physically clear the shelf.')
+            x,y,h=self.base(); dx,dy=p[0]-x,p[1]-y
+            self.carry_offset=(math.cos(h)*dx+math.sin(h)*dy,-math.sin(h)*dx+math.cos(h)*dy)
+            self.require_load=True
+            self.check_load()
+            self.announce('RETRIEVE | Withdrawing pallet at precision speed')
+            self.shelf_line(approach,-1)
+            p=self.poses[p_name]; hx,hy,hz=half_extents(p[3],(.8,.6,.14))
+            front=shelf_xy[0]-.475
+            if p[0]+hx >= front-.035 or self.base()[0]+1.52 >= front-.035:
+                raise RuntimeError('Pallet or forks still overlap shelf; refusing to lower.')
+            self.lift_to(LOADED_TRAVEL_HEIGHT,loaded=True)
+            self.settle(.6)
+            self.check_load()
+            self.navigation.map.remove_lifted_load(p_name,b_name)
+            self.navigation.update_footprint()
+            self.navigation.refresh_clearance()
+            self.announce('RETRIEVE PASS | Shelf load verified at low travel height')
+
+        def place_dispatch(self, point, approach):
+            p_name,b_name=self.active_pallet,self.active_box
+            self.align(approach)
+            self.brake()
+            target=[point[0]-self.carry_offset[0],point[1]-self.carry_offset[1]]
+            self.announce('DISPATCH | Align carried load over the marked bay')
+            self.line(target,1,LOADED_APPROACH_SPEED,braking=.25,guarded=True)
+            p=self.poses[p_name]
+            if abs(p[0]-point[0])>.075 or abs(p[1]-point[1])>.055:
+                raise RuntimeError('Pallet is not centered at the dispatch bay; refusing to lower.')
+            self.require_load=False
+            self.lift_to(0.,loaded=True)
+            self.settle(1.5)
+            def supported():
+                return dispatch_supported(self.poses[p_name],self.poses[b_name],point,half_extents,box_on_pallet)
+            if not supported():
+                raise RuntimeError('Dispatch pallet did not settle on the floor.')
+            self.announce('DISPATCH | Withdrawing empty forks')
+            self.shelf_line(approach,-1)
+            self.settle(1.)
+            p=self.poses[p_name]; hx,_,_=half_extents(p[3],(.8,.6,.14))
+            if not supported() or self.base()[0]+1.52 > p[0]-hx-.04:
+                raise RuntimeError('Dispatch load shifted or forks have not cleared the pallet.')
+            self.navigation.map.mark_load_placed(p_name,b_name,self.poses[p_name],self.poses[b_name])
+            self.navigation.update_footprint()
+            self.navigation.refresh_clearance()
+            self.announce('DISPATCH PASS | Pallet physically supported and forks clear')
 
         def return_to_start(self, return_route, park_pose):
             self.announce('Returning to warehouse starting point and parking')
@@ -970,6 +1308,16 @@ def main():
             else:
                 self.goal = self.sent_lift = 0.
             self.settle(.15)
+
+        def verify_v2_sensors(self):
+            self.navigation.wait_until(
+                lambda: bool(getattr(self, 'sensor_status', None))
+                and not self.sensor_status['missing']
+                and self.sensor_status['slam_map_received']
+                and self.sensor_status['costmap_received']
+                and self.fresh() and mast_retracted(self.v2_mast, self.v2_carriage),
+                90., 'V2 sensor, map, costmap or mast readiness timed out.')
+            print('V2 WAREHOUSE READY | Both cameras, LiDAR map, costmaps and retracted mast verified.', flush=True)
 
         def run_test(self):
             self.prepare_motion()
@@ -1028,7 +1376,7 @@ def main():
                 self.place_load(self.plan['shelf_xy'], self.plan['height'], self.plan['shelf_approach'])
                 self.announce('PASS: pickup, warehouse travel, shelf placement and fork withdrawal verified')
 
-    log_directory = ('web_logs' if args.web else 'nav2_mission_logs' if args.nav2 else 'nav2_logs' if args.nav2_test
+    log_directory = ('forklift_v2_nav_logs' if v2_test else 'forklift_v2_retrieval_web_logs' if args.retrieval else 'forklift_v2_web_logs' if v2_mission else 'web_logs' if args.web else 'nav2_mission_logs' if args.nav2 else 'nav2_logs' if args.nav2_test
                      else 'sensor_logs' if args.sensor_check else 'test_logs')
     logs = root/log_directory
     logs.mkdir(exist_ok=True)
@@ -1037,7 +1385,7 @@ def main():
         names = ['warehouse_forklift'] + [station[key] for station in layout['pickup_stations']
                                          for key in ('pallet_model', 'box_model')]
         load_models = {name: name for name in names[1:]}
-    elif args.nav2_test:
+    elif args.nav2_test or v2_test:
         names = ['warehouse_forklift']
         load_models = dict(warehouse_forklift='warehouse_forklift')
     elif plan.get('mode') == 'two_boxes':
@@ -1055,10 +1403,17 @@ def main():
     configure_dds(temp)
     graphics_env, software_rendering = dashboard_environment(args.render_backend if live_dashboard else 'system')
     headless_sensors = live_dashboard and not args.windowed_sensors
-    prepare_world(root/'warehouse_world.sdf', world, tracked_models=names,
+    source_world = (build_v2_navigation_world(temp/'v2_navigation_source.sdf') if v2_test
+                    else build_v2_warehouse(temp/'v2_warehouse_source.sdf', retrieval=layout if args.retrieval else None) if v2_mission
+                    else root/'warehouse_world.sdf')
+    # Parked stock has collisions but is static and has no pose publishers.
+    # The selected pair is activated and given publishers at mission start.
+    prepare_world(source_world, world, tracked_models=names,
                   enable_sensors=live_dashboard, reduced_graphics=software_rendering,
                   camera_quality=args.camera_quality)
     topics = ['/forklift/joint_states@sensor_msgs/msg/JointState[gz.msgs.Model']
+    if v2:
+        topics.append('/forklift/mast_cmd@std_msgs/msg/Float64]gz.msgs.Double')
     topics += ['/trial/'+name+'/pose@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V' for name in names]
     if navigation_enabled:
         topics.append('/forklift/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry')
@@ -1090,8 +1445,15 @@ def main():
                 if args.rviz_only:
                     print('RVIZ ONLY | Gazebo server and sensors running without the Gazebo window.',
                           flush=True)
+                if map_focused_rviz:
+                    print('PERFORMANCE | Lightweight RViz map (15 FPS); duplicate camera views disabled. '
+                          'Camera feeds remain on web and phone.', flush=True)
             if args.web:
                 print(f'Browser missions | Log: {log.name}', flush=True)
+                if args.retrieval:
+                    print('RETRIEVAL PILOT | 48 parked shelf loads, on-demand physics, 3 dispatch bays | Store and Retrieve enabled.', flush=True)
+                if v2_mission:
+                    print(f'FORKLIFT V2 | Full warehouse | {speed_profile.name.upper()} drive, Fast Lift, 4 shelf levels | Trial Level 1.', flush=True)
             elif args.nav2_test:
                 print(f'WAREHOUSE NAV2 TEST | Unloaded aisle drive | Log: {log.name}', flush=True)
             elif args.sensor_check:
@@ -1145,6 +1507,8 @@ def main():
             if live_dashboard:
                 start_slam(root, log, nav2_processes)
                 rviz_config = root / 'warehouse_rviz.rviz'
+                if map_focused_rviz:
+                    rviz_config = prepare_performance_rviz(rviz_config, temp/'performance.rviz')
                 rviz = subprocess.Popen(['rviz2', '-d', str(rviz_config),
                                          '--ros-args', '-p', 'use_sim_time:=true'], stdout=log,
                                         stderr=subprocess.STDOUT, start_new_session=True, env=graphics_env)
@@ -1159,27 +1523,36 @@ def main():
             elif gazebo_gui is not None:
                 required_processes.append(gazebo_gui)
             node = WarehouseTrial(logs, required_processes, load_models, gazebo_commands)
+            native_video = (dashboard.video if dashboard is not None
+                            and (v2_mission or args.camera_quality == 'hd60' or args.performance or args.camera_quality == 'compact')
+                            and sensor_bindings is not None else None)
             if dashboard is not None:
                 node.dashboard = dashboard
-                dashboard.attach_cameras(node)
+                if native_video is None:
+                    dashboard.attach_cameras(node)
             if live_dashboard:
                 if sensor_bindings is not None:
-                    node.sensor_relay = SensorRelay(node, sensor_bindings, log)
+                    node.sensor_relay = SensorRelay(node, sensor_bindings, log, video=native_video)
+                    if native_video is not None:
+                        print('CAMERA | Native camera frames feed the JPEG encoder directly; ROS sensor relay unchanged.', flush=True)
                     print('Gazebo LiDAR and fork camera relay active on the mission node.', flush=True)
                 if navigation_enabled:
                     from warehouse_navigation import (
-                        FAST_LOADED_NAV_SPEED, FAST_NAV_SPEED, BOOST_LOADED_NAV_SPEED, BOOST_NAV_SPEED,
                         WarehouseNavigation, write_mission_costmap_overrides,
                     )
 
                     navigation_processes = []
                     node.navigation = WarehouseNavigation(
-                        node, world, navigation_processes, mission=args.nav2, fast=args.fast, boost=args.boost)
-                    overrides = write_mission_costmap_overrides(temp, fast=args.fast, boost=args.boost) if args.nav2 else None
-                    if args.fast:
-                        empty = BOOST_NAV_SPEED if args.boost else FAST_NAV_SPEED
-                        loaded = BOOST_LOADED_NAV_SPEED if args.boost else FAST_LOADED_NAV_SPEED
-                        profile = 'BOOST PROFILE (experimental)' if args.boost else 'FAST PROFILE'
+                        node, world, navigation_processes, mission=args.nav2,
+                        fast=args.fast, boost=args.boost, turbo=args.turbo,
+                        v2_fast_cruise=args.v2_fast_cruise)
+                    overrides = write_mission_costmap_overrides(
+                        temp, fast=args.fast, boost=args.boost, turbo=args.turbo,
+                        v2_fast_cruise=args.v2_fast_cruise) if args.nav2 or (v2_test and args.fast) else None
+                    if args.fast or args.v2_fast_cruise:
+                        empty = speed_profile.empty
+                        loaded = speed_profile.loaded
+                        profile = speed_profile.name.upper() + ' PROFILE' + (' (experimental)' if args.boost or args.v2_fast_cruise else '')
                         print(f'{profile} | Nav2 cruise up to {empty:.2f} m/s empty and '
                               f'{loaded:.2f} m/s loaded.', flush=True)
                     try:
@@ -1199,7 +1572,24 @@ def main():
                 dashboard.run(node)
             elif args.nav2_test:
                 node.navigation.prepare(prompt=True)
-                node.navigation.drive_to(plan['goal_pose'], 'unloaded aisle goal')
+                if v2_test:
+                    node.navigation.wait_until(
+                        lambda: bool(getattr(node, 'sensor_status', None))
+                        and not node.sensor_status['missing']
+                        and node.sensor_status['slam_map_received']
+                        and node.sensor_status['costmap_received']
+                        and mast_retracted(node.v2_mast, node.v2_carriage),
+                        90., 'V2 sensor, map, costmap or mast readiness timed out.')
+                    print('V2 READY | Both cameras, LiDAR map, Nav2 costmaps and retracted mast verified.', flush=True)
+                    node.navigation.drive_to(plan['goal_pose'], 'V2 obstacle detour goal')
+                    if node.navigation.peak_detour < .70:
+                        raise RuntimeError('V2 did not demonstrate a detour around the central obstacle.')
+                    for waypoint, label in zip(plan['return_waypoints'], (
+                            'V2 return east staging', 'V2 return west staging', 'V2 return to start')):
+                        node.navigation.drive_to(waypoint, label)
+                    print('V2 STAGE 4 PASS | Outbound obstacle detour and autonomous return verified.', flush=True)
+                else:
+                    node.navigation.drive_to(plan['goal_pose'], 'unloaded aisle goal')
                 result, reason = 'PASS', ''
             elif args.sensor_check:
                 node.stage = 'Parked sensor check'

@@ -1,0 +1,3143 @@
+<?xml version='1.0' encoding='utf-8'?>
+<sdf version="1.9">
+  <world name="forklift_v2_preview">
+    <gravity>0 0 -9.81</gravity>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics" />
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands" />
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster" />
+    <scene>
+      <ambient>.63 .65 .68 1</ambient>
+      <background>.69 .75 .81 1</background>
+      <shadows>true</shadows>
+    </scene>
+    <light name="preview_sun" type="directional">
+      <pose>-5 -6 8 0 0 0</pose>
+      <direction>.45 .55 -1</direction>
+      <diffuse>.8 .79 .74 1</diffuse>
+      <specular>.2 .2 .2 1</specular>
+      <cast_shadows>true</cast_shadows>
+    </light>
+    <model name="preview_floor">
+      <static>true</static>
+      <pose>0 0 0 0 0 0</pose>
+      <link name="display">
+        <visual name="concrete">
+          <pose>0 0 -0.1 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>13 11 0.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.48 0.5 0.52 1</ambient>
+            <diffuse>0.48 0.5 0.52 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="grid_x_0">
+          <pose>-3 0 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.016 8 0.005</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.59 1</ambient>
+            <diffuse>0.55 0.57 0.59 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="grid_x_1">
+          <pose>-2 0 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.016 8 0.005</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.59 1</ambient>
+            <diffuse>0.55 0.57 0.59 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="grid_x_2">
+          <pose>-1 0 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.016 8 0.005</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.59 1</ambient>
+            <diffuse>0.55 0.57 0.59 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="grid_x_3">
+          <pose>0 0 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.016 8 0.005</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.59 1</ambient>
+            <diffuse>0.55 0.57 0.59 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="grid_x_4">
+          <pose>1 0 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.016 8 0.005</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.59 1</ambient>
+            <diffuse>0.55 0.57 0.59 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="grid_x_5">
+          <pose>2 0 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.016 8 0.005</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.59 1</ambient>
+            <diffuse>0.55 0.57 0.59 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="grid_x_6">
+          <pose>3 0 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.016 8 0.005</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.59 1</ambient>
+            <diffuse>0.55 0.57 0.59 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="grid_y_0">
+          <pose>0 -4 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>8 0.016 0.005</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.59 1</ambient>
+            <diffuse>0.55 0.57 0.59 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="grid_y_1">
+          <pose>0 -3 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>8 0.016 0.005</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.59 1</ambient>
+            <diffuse>0.55 0.57 0.59 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="grid_y_2">
+          <pose>0 -2 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>8 0.016 0.005</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.59 1</ambient>
+            <diffuse>0.55 0.57 0.59 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="grid_y_3">
+          <pose>0 -1 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>8 0.016 0.005</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.59 1</ambient>
+            <diffuse>0.55 0.57 0.59 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="grid_y_4">
+          <pose>0 0 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>8 0.016 0.005</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.59 1</ambient>
+            <diffuse>0.55 0.57 0.59 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="grid_y_5">
+          <pose>0 1 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>8 0.016 0.005</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.59 1</ambient>
+            <diffuse>0.55 0.57 0.59 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="grid_y_6">
+          <pose>0 2 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>8 0.016 0.005</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.59 1</ambient>
+            <diffuse>0.55 0.57 0.59 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="grid_y_7">
+          <pose>0 3 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>8 0.016 0.005</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.59 1</ambient>
+            <diffuse>0.55 0.57 0.59 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="grid_y_8">
+          <pose>0 4 0.003 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>8 0.016 0.005</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.55 0.57 0.59 1</ambient>
+            <diffuse>0.55 0.57 0.59 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="lane_marking_m3_0">
+          <pose>-0.25 -3 0.008 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>5.5 0.055 0.012</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="lane_marking_0_1">
+          <pose>-0.25 0.1 0.008 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>5.5 0.055 0.012</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="lane_marking_3_2">
+          <pose>-0.25 3.2 0.008 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>5.5 0.055 0.012</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="v2_travel_configuration">
+      <static>true</static>
+      <pose>-0.6 -1.45 0 0 0 -0.65</pose>
+      <link name="display">
+        <visual name="lower_chassis">
+          <pose>-0.04 0 0.38 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.23 0.82 0.36</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.2 0.27 0.36 1</ambient>
+            <diffuse>0.2 0.27 0.36 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="underbody">
+          <pose>-0.04 0 0.24 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.06 0.65 0.14</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_counterweight">
+          <pose>-0.55 0 0.59 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.31 0.88 0.47</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="yellow_motor_housing">
+          <pose>-0.18 0 0.75 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.91 0.84 0.31</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="sloped_front_cover">
+          <pose>0.24 0 0.82 0 0.25 0</pose>
+          <geometry>
+            <box>
+              <size>0.35 0.8 0.18</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="upper_housing">
+          <pose>-0.26 0 0.94 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.52 0.72 0.11</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="lidar_mount">
+          <pose>-0.3 0 1.04 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.27 0.28 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_lidar_body">
+          <pose>-0.3 0 1.13 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>0.12</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.055 0.06 0.065 1</ambient>
+            <diffuse>0.055 0.06 0.065 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_lidar_scan_band">
+          <pose>-0.3 0 1.16 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.103</radius>
+              <length>0.025</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.04 0.55 0.92 1</ambient>
+            <diffuse>0.04 0.55 0.92 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+            <emissive>0.04 0.55 0.92 1</emissive>
+          </material>
+        </visual>
+        <visual name="rear_lidar_cap">
+          <pose>-0.3 0 1.2 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.09</radius>
+              <length>0.025</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="left_side_access_panel">
+          <pose>-0.05 -0.42 0.5 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.026 0.24</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.2 0.27 0.36 1</ambient>
+            <diffuse>0.2 0.27 0.36 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="left_yellow_trim">
+          <pose>-0.1 -0.434 0.67 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.022 0.075</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="left_front_lamp">
+          <pose>0.46 -0.33 0.56 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.035 0.16 0.055</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.88 0.94 1 1</ambient>
+            <diffuse>0.88 0.94 1 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+            <emissive>0.88 0.94 1 1</emissive>
+          </material>
+        </visual>
+        <visual name="left_rear_lamp">
+          <pose>-0.713 -0.3 0.78 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.02 0.18 0.05</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.9 0.12 0.05 1</ambient>
+            <diffuse>0.9 0.12 0.05 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+            <emissive>0.9 0.12 0.05 1</emissive>
+          </material>
+        </visual>
+        <visual name="front_left_tire">
+          <pose>0.43 -0.44 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.235</radius>
+              <length>0.16</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.055 0.06 0.065 1</ambient>
+            <diffuse>0.055 0.06 0.065 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="front_left_hub">
+          <pose>0.43 -0.526 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.13</radius>
+              <length>0.025</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="front_left_axle_cap">
+          <pose>0.43 -0.541 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.055</radius>
+              <length>0.015</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.48 0.52 0.55 1</ambient>
+            <diffuse>0.48 0.52 0.55 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_left_tire">
+          <pose>-0.43 -0.44 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.235</radius>
+              <length>0.16</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.055 0.06 0.065 1</ambient>
+            <diffuse>0.055 0.06 0.065 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_left_hub">
+          <pose>-0.43 -0.526 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.13</radius>
+              <length>0.025</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_left_axle_cap">
+          <pose>-0.43 -0.541 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.055</radius>
+              <length>0.015</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.48 0.52 0.55 1</ambient>
+            <diffuse>0.48 0.52 0.55 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="right_side_access_panel">
+          <pose>-0.05 0.42 0.5 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.026 0.24</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.2 0.27 0.36 1</ambient>
+            <diffuse>0.2 0.27 0.36 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="right_yellow_trim">
+          <pose>-0.1 0.434 0.67 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.022 0.075</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="right_front_lamp">
+          <pose>0.46 0.33 0.56 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.035 0.16 0.055</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.88 0.94 1 1</ambient>
+            <diffuse>0.88 0.94 1 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+            <emissive>0.88 0.94 1 1</emissive>
+          </material>
+        </visual>
+        <visual name="right_rear_lamp">
+          <pose>-0.713 0.3 0.78 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.02 0.18 0.05</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.9 0.12 0.05 1</ambient>
+            <diffuse>0.9 0.12 0.05 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+            <emissive>0.9 0.12 0.05 1</emissive>
+          </material>
+        </visual>
+        <visual name="front_right_tire">
+          <pose>0.43 0.44 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.235</radius>
+              <length>0.16</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.055 0.06 0.065 1</ambient>
+            <diffuse>0.055 0.06 0.065 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="front_right_hub">
+          <pose>0.43 0.526 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.13</radius>
+              <length>0.025</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="front_right_axle_cap">
+          <pose>0.43 0.541 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.055</radius>
+              <length>0.015</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.48 0.52 0.55 1</ambient>
+            <diffuse>0.48 0.52 0.55 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_right_tire">
+          <pose>-0.43 0.44 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.235</radius>
+              <length>0.16</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.055 0.06 0.065 1</ambient>
+            <diffuse>0.055 0.06 0.065 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_right_hub">
+          <pose>-0.43 0.526 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.13</radius>
+              <length>0.025</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_right_axle_cap">
+          <pose>-0.43 0.541 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.055</radius>
+              <length>0.015</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.48 0.52 0.55 1</ambient>
+            <diffuse>0.48 0.52 0.55 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="fixed_left_rail">
+          <pose>0.52 -0.29 1.18 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.1 0.1 1.72</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="middle_left_rail">
+          <pose>0.59 -0.235 1.15 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.075 0.075 1.55</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="inner_left_rail">
+          <pose>0.66 -0.18 1.15 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.06 0.06 1.5</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.48 0.52 0.55 1</ambient>
+            <diffuse>0.48 0.52 0.55 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="left_fork_back">
+          <pose>0.76 -0.2 0.31 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.08 0.1 0.42</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="left_fork_tine">
+          <pose>1.22 -0.2 0.095 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.02 0.1 0.05</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="left_fork_tip">
+          <pose>1.7 -0.2 0.096 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.08 0.1 0.048</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="fixed_right_rail">
+          <pose>0.52 0.29 1.18 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.1 0.1 1.72</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="middle_right_rail">
+          <pose>0.59 0.235 1.15 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.075 0.075 1.55</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="inner_right_rail">
+          <pose>0.66 0.18 1.15 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.06 0.06 1.5</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.48 0.52 0.55 1</ambient>
+            <diffuse>0.48 0.52 0.55 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="right_fork_back">
+          <pose>0.76 0.2 0.31 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.08 0.1 0.42</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="right_fork_tine">
+          <pose>1.22 0.2 0.095 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.02 0.1 0.05</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="right_fork_tip">
+          <pose>1.7 0.2 0.096 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.08 0.1 0.048</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="fixed_mast_top">
+          <pose>0.52 0 1.99 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.7 0.12</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="fixed_mast_bottom">
+          <pose>0.52 0 0.37 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.7 0.12</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="middle_crossbar">
+          <pose>0.59 0 1.9 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.09 0.55 0.1</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="inner_crossbar">
+          <pose>0.66 0 1.88 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.08 0.42 0.09</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.48 0.52 0.55 1</ambient>
+            <diffuse>0.48 0.52 0.55 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="moving_carriage">
+          <pose>0.73 0 0.43 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.12 0.72 0.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="load_backrest_top">
+          <pose>0.75 0 0.68 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.07 0.72 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="backrest_bar_0">
+          <pose>0.75 -0.31 0.55 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.055 0.045 0.25</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="backrest_bar_1">
+          <pose>0.75 -0.15 0.55 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.055 0.045 0.25</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="backrest_bar_2">
+          <pose>0.75 0 0.55 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.055 0.045 0.25</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="backrest_bar_3">
+          <pose>0.75 0.15 0.55 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.055 0.045 0.25</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="backrest_bar_4">
+          <pose>0.75 0.31 0.55 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.055 0.045 0.25</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="driving_camera">
+          <pose>0.61 -0.34 1.84 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.11 0.1 0.075</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.055 0.06 0.065 1</ambient>
+            <diffuse>0.055 0.06 0.065 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="driving_camera_lens">
+          <pose>0.67 -0.34 1.84 0 1.5708 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.028</radius>
+              <length>0.025</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.04 0.55 0.92 1</ambient>
+            <diffuse>0.04 0.55 0.92 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="moving_fork_camera">
+          <pose>0.81 0 0.37 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.09 0.12 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.055 0.06 0.065 1</ambient>
+            <diffuse>0.055 0.06 0.065 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="fork_camera_lens">
+          <pose>0.865 0 0.37 0 1.5708 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.025</radius>
+              <length>0.025</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.04 0.55 0.92 1</ambient>
+            <diffuse>0.04 0.55 0.92 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="v2_level_4_configuration">
+      <static>true</static>
+      <pose>0 1.75 0 0 0 0</pose>
+      <link name="display">
+        <visual name="lower_chassis">
+          <pose>-0.04 0 0.38 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.23 0.82 0.36</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.2 0.27 0.36 1</ambient>
+            <diffuse>0.2 0.27 0.36 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="underbody">
+          <pose>-0.04 0 0.24 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.06 0.65 0.14</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_counterweight">
+          <pose>-0.55 0 0.59 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.31 0.88 0.47</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="yellow_motor_housing">
+          <pose>-0.18 0 0.75 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.91 0.84 0.31</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="sloped_front_cover">
+          <pose>0.24 0 0.82 0 0.25 0</pose>
+          <geometry>
+            <box>
+              <size>0.35 0.8 0.18</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="upper_housing">
+          <pose>-0.26 0 0.94 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.52 0.72 0.11</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="lidar_mount">
+          <pose>-0.3 0 1.04 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.27 0.28 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_lidar_body">
+          <pose>-0.3 0 1.13 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.1</radius>
+              <length>0.12</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.055 0.06 0.065 1</ambient>
+            <diffuse>0.055 0.06 0.065 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_lidar_scan_band">
+          <pose>-0.3 0 1.16 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.103</radius>
+              <length>0.025</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.04 0.55 0.92 1</ambient>
+            <diffuse>0.04 0.55 0.92 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+            <emissive>0.04 0.55 0.92 1</emissive>
+          </material>
+        </visual>
+        <visual name="rear_lidar_cap">
+          <pose>-0.3 0 1.2 0 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.09</radius>
+              <length>0.025</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="left_side_access_panel">
+          <pose>-0.05 -0.42 0.5 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.026 0.24</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.2 0.27 0.36 1</ambient>
+            <diffuse>0.2 0.27 0.36 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="left_yellow_trim">
+          <pose>-0.1 -0.434 0.67 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.022 0.075</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="left_front_lamp">
+          <pose>0.46 -0.33 0.56 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.035 0.16 0.055</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.88 0.94 1 1</ambient>
+            <diffuse>0.88 0.94 1 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+            <emissive>0.88 0.94 1 1</emissive>
+          </material>
+        </visual>
+        <visual name="left_rear_lamp">
+          <pose>-0.713 -0.3 0.78 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.02 0.18 0.05</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.9 0.12 0.05 1</ambient>
+            <diffuse>0.9 0.12 0.05 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+            <emissive>0.9 0.12 0.05 1</emissive>
+          </material>
+        </visual>
+        <visual name="front_left_tire">
+          <pose>0.43 -0.44 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.235</radius>
+              <length>0.16</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.055 0.06 0.065 1</ambient>
+            <diffuse>0.055 0.06 0.065 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="front_left_hub">
+          <pose>0.43 -0.526 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.13</radius>
+              <length>0.025</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="front_left_axle_cap">
+          <pose>0.43 -0.541 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.055</radius>
+              <length>0.015</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.48 0.52 0.55 1</ambient>
+            <diffuse>0.48 0.52 0.55 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_left_tire">
+          <pose>-0.43 -0.44 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.235</radius>
+              <length>0.16</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.055 0.06 0.065 1</ambient>
+            <diffuse>0.055 0.06 0.065 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_left_hub">
+          <pose>-0.43 -0.526 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.13</radius>
+              <length>0.025</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_left_axle_cap">
+          <pose>-0.43 -0.541 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.055</radius>
+              <length>0.015</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.48 0.52 0.55 1</ambient>
+            <diffuse>0.48 0.52 0.55 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="right_side_access_panel">
+          <pose>-0.05 0.42 0.5 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.026 0.24</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.2 0.27 0.36 1</ambient>
+            <diffuse>0.2 0.27 0.36 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="right_yellow_trim">
+          <pose>-0.1 0.434 0.67 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.022 0.075</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="right_front_lamp">
+          <pose>0.46 0.33 0.56 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.035 0.16 0.055</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.88 0.94 1 1</ambient>
+            <diffuse>0.88 0.94 1 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+            <emissive>0.88 0.94 1 1</emissive>
+          </material>
+        </visual>
+        <visual name="right_rear_lamp">
+          <pose>-0.713 0.3 0.78 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.02 0.18 0.05</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.9 0.12 0.05 1</ambient>
+            <diffuse>0.9 0.12 0.05 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+            <emissive>0.9 0.12 0.05 1</emissive>
+          </material>
+        </visual>
+        <visual name="front_right_tire">
+          <pose>0.43 0.44 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.235</radius>
+              <length>0.16</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.055 0.06 0.065 1</ambient>
+            <diffuse>0.055 0.06 0.065 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="front_right_hub">
+          <pose>0.43 0.526 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.13</radius>
+              <length>0.025</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="front_right_axle_cap">
+          <pose>0.43 0.541 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.055</radius>
+              <length>0.015</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.48 0.52 0.55 1</ambient>
+            <diffuse>0.48 0.52 0.55 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_right_tire">
+          <pose>-0.43 0.44 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.235</radius>
+              <length>0.16</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.055 0.06 0.065 1</ambient>
+            <diffuse>0.055 0.06 0.065 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_right_hub">
+          <pose>-0.43 0.526 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.13</radius>
+              <length>0.025</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="rear_right_axle_cap">
+          <pose>-0.43 0.541 0.235 1.5708 0 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.055</radius>
+              <length>0.015</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.48 0.52 0.55 1</ambient>
+            <diffuse>0.48 0.52 0.55 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="fixed_left_rail">
+          <pose>0.52 -0.29 1.18 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.1 0.1 1.72</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="middle_left_rail">
+          <pose>0.59 -0.235 1.852 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.075 0.075 1.55</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="inner_left_rail">
+          <pose>0.66 -0.18 2.5 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.06 0.06 1.5</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.48 0.52 0.55 1</ambient>
+            <diffuse>0.48 0.52 0.55 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="left_fork_back">
+          <pose>0.76 -0.2 2.85 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.08 0.1 0.42</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="left_fork_tine">
+          <pose>1.22 -0.2 2.635 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.02 0.1 0.05</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="left_fork_tip">
+          <pose>1.7 -0.2 2.636 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.08 0.1 0.048</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="fixed_right_rail">
+          <pose>0.52 0.29 1.18 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.1 0.1 1.72</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="middle_right_rail">
+          <pose>0.59 0.235 1.852 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.075 0.075 1.55</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="inner_right_rail">
+          <pose>0.66 0.18 2.5 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.06 0.06 1.5</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.48 0.52 0.55 1</ambient>
+            <diffuse>0.48 0.52 0.55 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="right_fork_back">
+          <pose>0.76 0.2 2.85 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.08 0.1 0.42</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="right_fork_tine">
+          <pose>1.22 0.2 2.635 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>1.02 0.1 0.05</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="right_fork_tip">
+          <pose>1.7 0.2 2.636 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.08 0.1 0.048</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.98 0.63 0.045 1</ambient>
+            <diffuse>0.98 0.63 0.045 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="fixed_mast_top">
+          <pose>0.52 0 1.99 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.7 0.12</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="fixed_mast_bottom">
+          <pose>0.52 0 0.37 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.7 0.12</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="middle_crossbar">
+          <pose>0.59 0 2.602 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.09 0.55 0.1</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.26 0.29 0.32 1</ambient>
+            <diffuse>0.26 0.29 0.32 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="inner_crossbar">
+          <pose>0.66 0 3.23 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.08 0.42 0.09</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.48 0.52 0.55 1</ambient>
+            <diffuse>0.48 0.52 0.55 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="moving_carriage">
+          <pose>0.73 0 2.97 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.12 0.72 0.2</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="load_backrest_top">
+          <pose>0.75 0 3.22 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.07 0.72 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="backrest_bar_0">
+          <pose>0.75 -0.31 3.09 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.055 0.045 0.25</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="backrest_bar_1">
+          <pose>0.75 -0.15 3.09 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.055 0.045 0.25</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="backrest_bar_2">
+          <pose>0.75 0 3.09 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.055 0.045 0.25</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="backrest_bar_3">
+          <pose>0.75 0.15 3.09 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.055 0.045 0.25</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="backrest_bar_4">
+          <pose>0.75 0.31 3.09 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.055 0.045 0.25</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.105 0.12 0.14 1</ambient>
+            <diffuse>0.105 0.12 0.14 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="driving_camera">
+          <pose>0.61 -0.34 1.84 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.11 0.1 0.075</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.055 0.06 0.065 1</ambient>
+            <diffuse>0.055 0.06 0.065 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="driving_camera_lens">
+          <pose>0.67 -0.34 1.84 0 1.5708 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.028</radius>
+              <length>0.025</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.04 0.55 0.92 1</ambient>
+            <diffuse>0.04 0.55 0.92 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="moving_fork_camera">
+          <pose>0.81 0 2.91 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.09 0.12 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.055 0.06 0.065 1</ambient>
+            <diffuse>0.055 0.06 0.065 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="fork_camera_lens">
+          <pose>0.865 0 2.91 0 1.5708 0</pose>
+          <geometry>
+            <cylinder>
+              <radius>0.025</radius>
+              <length>0.025</length>
+            </cylinder>
+          </geometry>
+          <material>
+            <ambient>0.04 0.55 0.92 1</ambient>
+            <diffuse>0.04 0.55 0.92 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="retrieval_preview_skid_0">
+          <pose>1.4 -0.235 2.695 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="retrieval_preview_skid_1">
+          <pose>1.4 0 2.695 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="retrieval_preview_skid_2">
+          <pose>1.4 0.235 2.695 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="retrieval_preview_deck_0">
+          <pose>1.08 0 2.745 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="retrieval_preview_deck_1">
+          <pose>1.24 0 2.745 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="retrieval_preview_deck_2">
+          <pose>1.4 0 2.745 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="retrieval_preview_deck_3">
+          <pose>1.56 0 2.745 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="retrieval_preview_deck_4">
+          <pose>1.72 0 2.745 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="retrieval_preview_carton">
+          <pose>1.4 0 2.97 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.49 0.41</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.7 0.48 0.27 1</ambient>
+            <diffuse>0.7 0.48 0.27 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="retrieval_preview_tape">
+          <pose>1.4 0 3.177 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.065 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.73 0.64 0.43 1</ambient>
+            <diffuse>0.73 0.64 0.43 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="four_level_display_rack">
+      <static>true</static>
+      <pose>1.9 1.75 0 0 0 0</pose>
+      <link name="display">
+        <visual name="post_0_0">
+          <pose>-0.44 -1.15 1.55 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.065 0.065 3.1</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.2 0.27 0.36 1</ambient>
+            <diffuse>0.2 0.27 0.36 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="post_0_1">
+          <pose>-0.44 1.15 1.55 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.065 0.065 3.1</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.2 0.27 0.36 1</ambient>
+            <diffuse>0.2 0.27 0.36 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="post_1_0">
+          <pose>0.44 -1.15 1.55 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.065 0.065 3.1</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.2 0.27 0.36 1</ambient>
+            <diffuse>0.2 0.27 0.36 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="post_1_1">
+          <pose>0.44 1.15 1.55 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.065 0.065 3.1</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.2 0.27 0.36 1</ambient>
+            <diffuse>0.2 0.27 0.36 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_deck">
+          <pose>0 0 0.475 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.95 2.4 0.05</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.22 0.44 0.26 1</ambient>
+            <diffuse>0.22 0.44 0.26 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_0_skid_0">
+          <pose>0 -1.015 0.535 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_0_skid_1">
+          <pose>0 -0.78 0.535 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_0_skid_2">
+          <pose>0 -0.545 0.535 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_0_deck_0">
+          <pose>-0.32 -0.78 0.585 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_0_deck_1">
+          <pose>-0.16 -0.78 0.585 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_0_deck_2">
+          <pose>0 -0.78 0.585 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_0_deck_3">
+          <pose>0.16 -0.78 0.585 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_0_deck_4">
+          <pose>0.32 -0.78 0.585 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_0_carton">
+          <pose>0 -0.78 0.81 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.49 0.41</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.7 0.48 0.27 1</ambient>
+            <diffuse>0.7 0.48 0.27 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_0_tape">
+          <pose>0 -0.78 1.017 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.065 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.73 0.64 0.43 1</ambient>
+            <diffuse>0.73 0.64 0.43 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_1_skid_0">
+          <pose>0 0.545 0.535 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_1_skid_1">
+          <pose>0 0.78 0.535 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_1_skid_2">
+          <pose>0 1.015 0.535 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_1_deck_0">
+          <pose>-0.32 0.78 0.585 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_1_deck_1">
+          <pose>-0.16 0.78 0.585 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_1_deck_2">
+          <pose>0 0.78 0.585 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_1_deck_3">
+          <pose>0.16 0.78 0.585 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_1_deck_4">
+          <pose>0.32 0.78 0.585 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_1_carton">
+          <pose>0 0.78 0.81 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.49 0.41</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.7 0.48 0.27 1</ambient>
+            <diffuse>0.7 0.48 0.27 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_1_stock_1_tape">
+          <pose>0 0.78 1.017 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.065 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.73 0.64 0.43 1</ambient>
+            <diffuse>0.73 0.64 0.43 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_deck">
+          <pose>0 0 1.175 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.95 2.4 0.05</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.22 0.44 0.26 1</ambient>
+            <diffuse>0.22 0.44 0.26 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_0_skid_0">
+          <pose>0 -1.015 1.235 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_0_skid_1">
+          <pose>0 -0.78 1.235 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_0_skid_2">
+          <pose>0 -0.545 1.235 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_0_deck_0">
+          <pose>-0.32 -0.78 1.285 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_0_deck_1">
+          <pose>-0.16 -0.78 1.285 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_0_deck_2">
+          <pose>0 -0.78 1.285 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_0_deck_3">
+          <pose>0.16 -0.78 1.285 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_0_deck_4">
+          <pose>0.32 -0.78 1.285 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_0_carton">
+          <pose>0 -0.78 1.51 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.49 0.41</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.7 0.48 0.27 1</ambient>
+            <diffuse>0.7 0.48 0.27 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_0_tape">
+          <pose>0 -0.78 1.717 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.065 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.73 0.64 0.43 1</ambient>
+            <diffuse>0.73 0.64 0.43 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_1_skid_0">
+          <pose>0 0.545 1.235 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_1_skid_1">
+          <pose>0 0.78 1.235 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_1_skid_2">
+          <pose>0 1.015 1.235 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_1_deck_0">
+          <pose>-0.32 0.78 1.285 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_1_deck_1">
+          <pose>-0.16 0.78 1.285 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_1_deck_2">
+          <pose>0 0.78 1.285 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_1_deck_3">
+          <pose>0.16 0.78 1.285 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_1_deck_4">
+          <pose>0.32 0.78 1.285 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_1_carton">
+          <pose>0 0.78 1.51 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.49 0.41</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.7 0.48 0.27 1</ambient>
+            <diffuse>0.7 0.48 0.27 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_2_stock_1_tape">
+          <pose>0 0.78 1.717 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.065 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.73 0.64 0.43 1</ambient>
+            <diffuse>0.73 0.64 0.43 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_deck">
+          <pose>0 0 1.875 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.95 2.4 0.05</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.22 0.44 0.26 1</ambient>
+            <diffuse>0.22 0.44 0.26 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_0_skid_0">
+          <pose>0 -1.015 1.935 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_0_skid_1">
+          <pose>0 -0.78 1.935 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_0_skid_2">
+          <pose>0 -0.545 1.935 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_0_deck_0">
+          <pose>-0.32 -0.78 1.985 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_0_deck_1">
+          <pose>-0.16 -0.78 1.985 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_0_deck_2">
+          <pose>0 -0.78 1.985 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_0_deck_3">
+          <pose>0.16 -0.78 1.985 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_0_deck_4">
+          <pose>0.32 -0.78 1.985 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_0_carton">
+          <pose>0 -0.78 2.21 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.49 0.41</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.7 0.48 0.27 1</ambient>
+            <diffuse>0.7 0.48 0.27 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_0_tape">
+          <pose>0 -0.78 2.417 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.065 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.73 0.64 0.43 1</ambient>
+            <diffuse>0.73 0.64 0.43 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_1_skid_0">
+          <pose>0 0.545 1.935 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_1_skid_1">
+          <pose>0 0.78 1.935 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_1_skid_2">
+          <pose>0 1.015 1.935 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_1_deck_0">
+          <pose>-0.32 0.78 1.985 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_1_deck_1">
+          <pose>-0.16 0.78 1.985 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_1_deck_2">
+          <pose>0 0.78 1.985 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_1_deck_3">
+          <pose>0.16 0.78 1.985 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_1_deck_4">
+          <pose>0.32 0.78 1.985 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_1_carton">
+          <pose>0 0.78 2.21 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.49 0.41</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.7 0.48 0.27 1</ambient>
+            <diffuse>0.7 0.48 0.27 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_3_stock_1_tape">
+          <pose>0 0.78 2.417 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.065 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.73 0.64 0.43 1</ambient>
+            <diffuse>0.73 0.64 0.43 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_deck">
+          <pose>0 0 2.575 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.95 2.4 0.05</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.22 0.44 0.26 1</ambient>
+            <diffuse>0.22 0.44 0.26 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_0_skid_0">
+          <pose>0 -1.015 2.635 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_0_skid_1">
+          <pose>0 -0.78 2.635 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_0_skid_2">
+          <pose>0 -0.545 2.635 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_0_deck_0">
+          <pose>-0.32 -0.78 2.685 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_0_deck_1">
+          <pose>-0.16 -0.78 2.685 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_0_deck_2">
+          <pose>0 -0.78 2.685 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_0_deck_3">
+          <pose>0.16 -0.78 2.685 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_0_deck_4">
+          <pose>0.32 -0.78 2.685 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_0_carton">
+          <pose>0 -0.78 2.91 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.49 0.41</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.7 0.48 0.27 1</ambient>
+            <diffuse>0.7 0.48 0.27 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_0_tape">
+          <pose>0 -0.78 3.117 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.065 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.73 0.64 0.43 1</ambient>
+            <diffuse>0.73 0.64 0.43 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_1_skid_0">
+          <pose>0 0.545 2.635 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_1_skid_1">
+          <pose>0 0.78 2.635 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_1_skid_2">
+          <pose>0 1.015 2.635 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.78 0.085 0.07</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_1_deck_0">
+          <pose>-0.32 0.78 2.685 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_1_deck_1">
+          <pose>-0.16 0.78 2.685 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_1_deck_2">
+          <pose>0 0.78 2.685 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_1_deck_3">
+          <pose>0.16 0.78 2.685 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_1_deck_4">
+          <pose>0.32 0.78 2.685 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.13 0.58 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.58 0.38 0.19 1</ambient>
+            <diffuse>0.58 0.38 0.19 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_1_carton">
+          <pose>0 0.78 2.91 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.49 0.41</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.7 0.48 0.27 1</ambient>
+            <diffuse>0.7 0.48 0.27 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+        <visual name="level_4_stock_1_tape">
+          <pose>0 0.78 3.117 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.63 0.065 0.004</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.73 0.64 0.43 1</ambient>
+            <diffuse>0.73 0.64 0.43 1</diffuse>
+            <specular>.12 .12 .12 1</specular>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <gui fullscreen="false">
+      <plugin filename="MinimalScene" name="3D View">
+        <gz-gui>
+          <title>3D View</title>
+          <property type="bool" key="showTitleBar">false</property>
+          <property type="string" key="state">docked</property>
+        </gz-gui>
+        <engine>ogre2</engine>
+        <scene>scene</scene>
+        <ambient_light>.63 .65 .68</ambient_light>
+        <background_color>.69 .75 .81</background_color>
+        <camera_pose>5.3 -7.2 3.8 0 .285 2.17</camera_pose>
+        <camera_clip>
+          <near>0.05</near>
+          <far>150</far>
+        </camera_clip>
+      </plugin>
+      <plugin filename="GzSceneManager" name="Scene Manager" />
+      <plugin filename="InteractiveViewControl" name="View control" />
+      <plugin filename="CameraTracking" name="Camera tracking" />
+      <plugin filename="EntityContextMenuPlugin" name="Entity menu" />
+      <plugin filename="EntityTree" name="Entity tree" />
+      <plugin filename="ComponentInspector" name="Component inspector" />
+      <plugin filename="Screenshot" name="Screenshot">
+        <gz-gui>
+          <title>Screenshot</title>
+          <property key="showTitleBar" type="bool">false</property>
+          <property key="resizable" type="bool">false</property>
+          <property key="width" type="double">51</property>
+          <property key="height" type="double">50</property>
+          <property key="state" type="string">floating</property>
+          <anchors target="3D View">
+            <line own="left" target="left" />
+            <line own="top" target="top" />
+          </anchors>
+        </gz-gui>
+      </plugin>
+    </gui>
+  </world>
+</sdf>
