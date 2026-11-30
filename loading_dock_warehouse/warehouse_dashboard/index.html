@@ -61,7 +61,14 @@
       </section>
     </div>
     <form class="panel dispatch" id="dispatch">
-      <section aria-labelledby="station-heading">
+      <section id="mission-type" class="mission-type" hidden aria-label="Mission type">
+        <h2>Mission type</h2>
+        <div class="rack-row-switch">
+          <button id="store-mode" type="button" aria-pressed="true">Store Box</button>
+          <button id="retrieve-mode" type="button" aria-pressed="false">Retrieve Box</button>
+        </div>
+      </section>
+      <section id="pickup-picker" aria-labelledby="station-heading">
         <h2 id="station-heading">Choose a box</h2>
         <div class="pickup-map" role="group" aria-label="Top-down pickup map">
           <span class="pickup-rack-end">Rack end</span>
@@ -86,6 +93,11 @@
           </thead>
           <tbody id="slot-grid"></tbody>
         </table>
+      </section>
+      <section id="dispatch-picker" class="dispatch-picker" aria-labelledby="dispatch-heading" hidden>
+        <h2 id="dispatch-heading">Choose dispatch bay</h2>
+        <p class="muted">South dispatch area</p>
+        <div id="dispatch-bays" class="dispatch-bays" role="group" aria-label="Dispatch bays"></div>
       </section>
       <div class="dispatch-actions">
         <p id="selection" class="selection" aria-live="polite">Choose an available box and shelf slot.</p>

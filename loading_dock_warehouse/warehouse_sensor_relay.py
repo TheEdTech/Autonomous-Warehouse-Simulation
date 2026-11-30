@@ -14,6 +14,7 @@ from warehouse_sensors import (
 DRIVE_COMMAND_TOPIC = '/forklift/cmd_vel'
 LIFT_COMMAND_TOPIC = '/forklift/lift_cmd'
 RGB_TOPICS = (('RGB', f'{CAMERA_TOPIC}/image'), ('Driving RGB', DRIVING_IMAGE_TOPIC))
+DASHBOARD_RGB_TOPICS = {f'{CAMERA_TOPIC}/image': 'fork', DRIVING_IMAGE_TOPIC: 'driving'}
 
 
 class GazeboCommands:
@@ -102,13 +103,14 @@ def load_gazebo_sensor_bindings():
 class SensorRelay:
     """Retain the latest native samples and publish them on the mission node."""
 
-    def __init__(self, ros, bindings, log):
+    def __init__(self, ros, bindings, log, *, video=None):
         from rclpy.clock import Clock, ClockType
         from sensor_msgs.msg import Image, LaserScan
 
         transport_node, gz_scan, gz_image = bindings
         self.transport = transport_node()
         self.log = log
+        self.video = video
         self.pending = {}
         self.lock = Lock()
         self.errors = set()
@@ -134,6 +136,12 @@ class SensorRelay:
         with self.lock:
             self.pending[topic] = sample
             self.received[topic] += 1
+        # Keep the high-rate dashboard off the mission's ROS relay timer.
+        # The latest-frame encoder accepts native RGB only; LiDAR and all
+        # ROS publishers continue at their existing cadence.
+        name = DASHBOARD_RGB_TOPICS.get(topic)
+        if self.video is not None and name is not None:
+            self.video.receive(name, sample, native=True)
 
     def publish_frames(self):
         with self.lock:

@@ -71,6 +71,16 @@ figcaption { display: flex; justify-content: space-between; align-items: center;
 #mission-detail { color: var(--muted); overflow-wrap: anywhere; }
 .mission-route { margin-bottom: 6px; font-weight: 650; }
 .dispatch h2 { margin-bottom: 15px; }
+.mission-type { margin-bottom: 20px; }
+.dispatch-picker { border-top: 1px solid var(--border); margin-top: 20px; padding-top: 19px; }
+.dispatch-bays { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; margin-top: 12px; }
+.dispatch-bay { min-height: 58px; border: 1px solid #bfcabf; background: white; color: #253229; border-radius: 8px; font-weight: 650; display: grid; place-content: center; gap: 4px; }
+.dispatch-bay[aria-pressed="true"] { background: #d9edf8; border-color: #176b9c; color: #176b9c; }
+.dispatch-bay:disabled { background: #f0f2ef; color: #66736a; }
+.dispatch-bay span { font-size: .8rem; font-weight: 500; }
+.slot.stored { background: #f4dfb3; color: #614d22; }
+.slot.stored[aria-pressed="true"] { background: var(--green); color: white; }
+.slot.empty { background: #f0f2ef; color: #87928a; }
 .pickup-map {
   display: grid; grid-template: "rack rack" auto "docks bays" auto "near near" auto / 2rem minmax(0, 1fr);
   gap: 7px 8px; padding: 10px; border: 1px solid var(--border); border-radius: 9px;

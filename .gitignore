@@ -33,3 +33,18 @@ local.properties
 # Operating-system files
 .DS_Store
 Thumbs.db
+
+# Local-only history, raw footage and temporary media
+/archive/local/
+/Demo_Videos/
+
+# Private configuration and signing keys
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+*.pem
+*.p12
+*.key
+*.log

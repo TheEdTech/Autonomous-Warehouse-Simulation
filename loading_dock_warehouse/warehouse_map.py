@@ -123,7 +123,7 @@ def collision_pose(parent, element):
     return px + c*x - s*y, py + s*x + c*y, pz + z, yaw + heading
 
 
-def build_navigation_occupancy_grid(source, lifted_models=()):
+def build_navigation_occupancy_grid(source, lifted_models=(), relocated_models=None):
     """Project the initial warehouse collision geometry onto the driving floor."""
     world = ET.parse(source).find('world')
     floor = world.find("model[@name='floor']/link/collision")
@@ -145,11 +145,12 @@ def build_navigation_occupancy_grid(source, lifted_models=()):
     for row in range(height):
         data[row*width] = data[(row+1)*width-1] = 100
 
+    relocated_models = relocated_models or {}
     for model in world.findall('model'):
         name = model.get('name')
         if name in ('floor', 'outside_dock_apron', 'warehouse_forklift') or name in lifted_models:
             continue
-        model_pose = collision_pose((0., 0., 0., 0.), model)
+        model_pose = relocated_models.get(name) or collision_pose((0., 0., 0., 0.), model)
         for link in model.findall('link'):
             link_pose = collision_pose(model_pose, link)
             for collision in link.findall('collision'):
@@ -184,6 +185,7 @@ class WarehouseMapPublisher:
         self.node = node
         self.navigation_world = navigation_world
         self.lifted_models = set()
+        self.relocated_models = {}
         qos = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
                          reliability=ReliabilityPolicy.RELIABLE)
         if navigation_world is None:
@@ -197,7 +199,20 @@ class WarehouseMapPublisher:
 
     def remove_lifted_load(self, pallet, box):
         self.lifted_models.update((pallet, box))
-        self.grid = build_navigation_occupancy_grid(self.navigation_world, self.lifted_models)
+        self.grid = build_navigation_occupancy_grid(self.navigation_world, self.lifted_models,
+                                                    self.relocated_models)
+        self.publish()
+
+    def mark_load_placed(self, pallet, box, pallet_pose, box_pose):
+        """Reinsert measured load locations after physical release and fork clearance."""
+        for name, pose in ((pallet, pallet_pose), (box, box_pose)):
+            x, y, z, (qx,qy,qz,qw) = pose
+            heading = math.atan2(2*(qw*qz+qx*qy), 1-2*(qy*qy+qz*qz))
+            # Trial.on_pose centers pallet feedback; SDF origin is the bottom.
+            self.relocated_models[name] = (x,y,z-.07 if name.startswith('pallet') else z,heading)
+            self.lifted_models.discard(name)
+        self.grid = build_navigation_occupancy_grid(self.navigation_world, self.lifted_models,
+                                                    self.relocated_models)
         self.publish()
 
     def publish(self):

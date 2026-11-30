@@ -98,19 +98,14 @@ def prepare_world(source, destination, straight_test=False, tracked_models=None,
         scene_shadows = world.find('scene/shadows')
         if scene_shadows is not None:
             scene_shadows.text = 'false'
-        camera.find('update_rate').text = '16' if reduced_graphics else '20'
-        camera.find('camera/image/width').text = '320'
-        camera.find('camera/image/height').text = '180'
         driving_camera = add_driving_camera(robot.find("link[@name='base_link']"))
-        if reduced_graphics:
-            driving_camera.find('update_rate').text = '10'
-        if camera_quality != 'economy':
-            from warehouse_video import PROFILES
-            profile = PROFILES[camera_quality]
-            for sensor in (camera, driving_camera):
-                sensor.find('update_rate').text = str(profile['fps'])
-                sensor.find('camera/image/width').text = str(profile['width'])
-                sensor.find('camera/image/height').text = str(profile['height'])
+        from warehouse_video import camera_render_settings
+        width, height, fork_fps, driving_fps = camera_render_settings(
+            camera_quality, reduced_graphics=reduced_graphics)
+        for sensor, fps in ((camera, fork_fps), (driving_camera, driving_fps)):
+            sensor.find('update_rate').text = str(fps)
+            sensor.find('camera/image/width').text = str(width)
+            sensor.find('camera/image/height').text = str(height)
     else:
         if renderer is not None:
             world.remove(renderer)
@@ -151,7 +146,8 @@ def configure_dds(directory):
 
 class Trial(Node):
 
-    def __init__(self, logs, processes, load_models=None, *, live_dashboard=False, gazebo_commands=None):
+    def __init__(self, logs, processes, load_models=None, *, live_dashboard=False, gazebo_commands=None,
+                 visualizer_options=None):
         if live_dashboard:
             from rclpy.parameter import Parameter
             super().__init__('forklift_automatic_trial',
@@ -193,7 +189,7 @@ class Trial(Node):
         self.visualizer = None
         if live_dashboard:
             from warehouse_visualizer import WarehouseVisualizer
-            self.visualizer = WarehouseVisualizer(self)
+            self.visualizer = WarehouseVisualizer(self, **(visualizer_options or {}))
 
     def on_joints(self, msg):
         if not hasattr(self, 'wheel_velocities'):

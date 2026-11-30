@@ -66,18 +66,20 @@ def make_marker(marker_id, ns, mtype, pose, scale, color, frame_id='odom', text=
 
 
 class WarehouseVisualizer:
-    def __init__(self, node):
+    def __init__(self, node, *, lidar_position=LIDAR_POSITION, isolated=False):
         self.node = node
         self.tf_broadcaster = TransformBroadcaster(node)
         self.path_pub = node.create_publisher(Path, '/warehouse/planned_path', 10)
         self.goal_pub = node.create_publisher(PoseStamped, '/warehouse/current_goal', 10)
         self.marker_pub = node.create_publisher(MarkerArray, '/warehouse/markers', 10)
         self.last_marker_time = 0.0
+        self.lidar_position = lidar_position
+        self.isolated = isolated
         self.static_broadcaster = StaticTransformBroadcaster(node)
         self.publish_sensor_frames()
 
         # Initialize and latch 2D Occupancy Grid Map
-        self.map_publisher = WarehouseMapPublisher(node)
+        self.map_publisher = None if isolated else WarehouseMapPublisher(node)
 
     def publish_sensor_frames(self):
         def fixed_frame(parent, child, xyz, rotation):
@@ -89,7 +91,7 @@ class WarehouseVisualizer:
             return tf
 
         self.static_broadcaster.sendTransform([
-            fixed_frame('base_link', LIDAR_FRAME, LIDAR_POSITION, (0., 0., 0., 1.)),
+            fixed_frame('base_link', LIDAR_FRAME, self.lidar_position, (0., 0., 0., 1.)),
             fixed_frame('fork_carriage', CAMERA_FRAME, CAMERA_POSITION,
                         (0., math.sin(CAMERA_PITCH / 2), 0., math.cos(CAMERA_PITCH / 2))),
             fixed_frame(CAMERA_FRAME, CAMERA_OPTICAL_FRAME, (0., 0., 0.),
@@ -256,6 +258,9 @@ class WarehouseVisualizer:
         mid += 1
 
         # --- 3. Warehouse Staging & Shelf Target Zones (frame: map) ---
+        if self.isolated:
+            self.marker_pub.publish(MarkerArray(markers=markers))
+            return
         markers.append(make_marker(mid, 'zones', Marker.CUBE,
                                    [-8.0, 2.5, 0.005, 0.0],
                                    [2.40, 1.80, 0.01],

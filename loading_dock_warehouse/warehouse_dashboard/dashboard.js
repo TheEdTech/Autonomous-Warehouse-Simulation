@@ -9,7 +9,7 @@ const statusNames = {
 let state = null;
 let submitting = false;
 let previousControls = "";
-const selection = { station: null, row: "back", rack: null, level: null, slot: null };
+const selection = { mode: "store", station: null, row: "back", rack: null, level: null, slot: null, dispatch: null };
 const phoneLayout = window.matchMedia("(max-width: 600px)");
 
 function rackName(rack) {
@@ -20,8 +20,9 @@ function rowName(rack) {
   return rack.row === "back" ? "Back row" : "Front row";
 }
 
-function routeLabel({ station, rack, level, slot }) {
+function routeLabel({ mode, station, rack, level, slot, dispatch }) {
   const destination = state.racks.find((item) => item.id === rack);
+  if (mode === "retrieve") return `${rowName(destination)} · ${rackName(destination)} · Level ${level} · Slot ${slot} → ${dispatch}`;
   const box = state.stations.find((item) => item.id === station);
   return `Box ${box.number} → ${rowName(destination)} · ${rackName(destination)} · Level ${level} · Slot ${slot}`;
 }
@@ -43,7 +44,8 @@ function button(label, cssClass, pressed, disabled, action) {
 
 function renderRackMap(racks, ready) {
   if (!racks.length) return;
-  const positions = racks.map((rack) => Math.round(rack.position));
+  const displayPosition = (rack) => Math.round(rack.display_position ?? rack.position);
+  const positions = racks.map(displayPosition);
   const first = Math.min(...positions);
   const columns = Math.max(...positions) - first + 3;
   for (const row of ["back", "front"]) {
@@ -64,7 +66,7 @@ function renderRackMap(racks, ready) {
       byId("rack-" + rack.id)?.focus();
     });
     tile.id = "rack-" + rack.id;
-    tile.style.gridColumn = `${Math.round(rack.position) - first + 1} / span 3`;
+    tile.style.gridColumn = `${displayPosition(rack) - first + 1} / span 3`;
     tile.setAttribute("aria-label", `${rowName(rack)}, ${rackName(rack)}`);
     if (rack.id === "wall_rack_0") {
       const marker = document.createElement("span");
@@ -82,8 +84,19 @@ function renderControls() {
     return;
   }
   const ready = !submitting && ["ready", "complete"].includes(state.status);
+  if (!state.retrieval_enabled) selection.mode = "store";
+  const retrieving = selection.mode === "retrieve";
+  byId("mission-type").hidden = !state.retrieval_enabled;
+  byId("pickup-picker").hidden = retrieving;
+  byId("dispatch-picker").hidden = !retrieving;
+  byId("shelf-heading").textContent = retrieving ? "Choose a stored shelf slot" : "Choose a shelf slot";
+  for (const mode of ["store", "retrieve"]) {
+    const control = byId(mode+"-mode");
+    control.disabled = !ready;
+    control.setAttribute("aria-pressed",String(selection.mode === mode));
+  }
   const racks = state.racks;
-  const rowRacks = racks.filter((rack) => rack.row === selection.row);
+  const rowRacks = racks.filter((rack) => rack.row === selection.row).sort((a, b) => a.number - b.number);
   const fallback = rowRacks.find((rack) => rack.id === "wall_rack_0") || rowRacks[0];
   if (!rowRacks.some((rack) => rack.id === selection.rack)) {
     selection.rack = fallback?.id ?? null;
@@ -93,15 +106,18 @@ function renderControls() {
     selection.station = null;
   }
   const slots = state.slots.filter((slot) => slot.rack === selection.rack);
-  if (!slots.some((slot) => slot.level === selection.level && slot.slot === selection.slot && slot.available)) {
+  const slotAvailable = (slot) => retrieving ? slot.retrievable : slot.available;
+  if (!slots.some((slot) => slot.level === selection.level && slot.slot === selection.slot && slotAvailable(slot))) {
     clearSlot();
   }
-  const complete = selection.station !== null && selection.slot !== null;
+  const dispatchBays = state.dispatch_bays || [];
+  if (!dispatchBays.some((bay) => bay.id === selection.dispatch && bay.available)) selection.dispatch = null;
+  const complete = (retrieving ? selection.dispatch !== null : selection.station !== null) && selection.slot !== null;
   byId("start").disabled = !ready || !complete;
-  byId("start").textContent = submitting ? "Sending mission…" : "Start mission";
-  const summary = complete ? routeLabel(selection) : "Choose an available box and shelf slot.";
+  byId("start").textContent = submitting ? "Sending mission…" : retrieving ? "Start retrieval" : "Start mission";
+  const summary = complete ? routeLabel(selection) : retrieving ? "Choose a stored shelf slot and an available dispatch bay." : "Choose an available box and shelf slot.";
   if (byId("selection").textContent !== summary) byId("selection").textContent = summary;
-  const key = JSON.stringify([ready, state.stations, racks, slots, selection]);
+  const key = JSON.stringify([ready, state.stations, racks, slots, dispatchBays, selection]);
   if (key === previousControls) return;
   previousControls = key;
 
@@ -143,9 +159,9 @@ function renderControls() {
     for (const slot of slots.filter((item) => item.level === level).sort((a, b) => a.slot - b.slot)) {
       const cell = document.createElement("td");
       const picked = selection.level === level && selection.slot === slot.slot;
-      const label = !slot.reachable ? "Out of reach" : slot.occupied ? "Occupied" : picked ? "Selected" : "Available";
-      const css = "slot" + (!slot.reachable ? " unreachable" : slot.occupied ? " occupied" : "");
-      const tile = button(label, css, picked, !ready || !slot.available, () => {
+      const label = !slot.reachable ? "Out of reach" : picked ? "Selected" : retrieving ? (slot.retrievable ? "Stored" : slot.occupied ? "Unavailable" : "Empty") : slot.occupied ? "Occupied" : "Available";
+      const css = "slot" + (!slot.reachable ? " unreachable" : retrieving ? (slot.retrievable ? " stored" : " empty") : slot.occupied ? " occupied" : "");
+      const tile = button(label, css, picked, !ready || !slotAvailable(slot), () => {
         selection.level = level;
         selection.slot = slot.slot;
         renderControls();
@@ -158,6 +174,18 @@ function renderControls() {
     }
     return row;
   }));
+  byId("dispatch-bays").replaceChildren(...dispatchBays.map((bay) => {
+    const tile = button(bay.id,"dispatch-bay",selection.dispatch === bay.id,!ready || !bay.available,() => {
+      selection.dispatch = bay.id;
+      renderControls();
+      byId("dispatch-bay-"+bay.id)?.focus();
+    });
+    tile.id="dispatch-bay-"+bay.id;
+    const hint=document.createElement("span");
+    hint.textContent=bay.available ? (selection.dispatch === bay.id ? "Selected" : "Available") : "Occupied";
+    tile.append(hint);
+    return tile;
+  }));
 }
 
 function renderStatus(status, detail, phase, job) {
@@ -169,6 +197,9 @@ function renderStatus(status, detail, phase, job) {
   const route = byId("mission-route");
   route.hidden = !job;
   if (job) route.textContent = routeLabel(job);
+  const retrieveJob = job?.mode === "retrieve";
+  steps[0].textContent = retrieveJob ? "Retrieve" : "Pickup";
+  steps[2].textContent = retrieveJob ? "Dispatch" : "Place";
   const phaseIndex = steps.findIndex((item) => item.dataset.phase === phase);
   steps.forEach((item, index) => {
     item.classList.toggle("done", status === "complete" || index < phaseIndex);
@@ -202,6 +233,15 @@ for (const row of ["front", "back"]) {
   });
 }
 
+for (const mode of ["store", "retrieve"]) {
+  byId(mode+"-mode").addEventListener("click", () => {
+    selection.mode=mode;
+    selection.station=selection.dispatch=null;
+    clearSlot();
+    renderControls();
+  });
+}
+
 for (const view of ["dispatch", "cameras"]) {
   byId("show-" + view).addEventListener("click", () => {
     document.body.dataset.mobileView = view;
@@ -218,12 +258,12 @@ byId("dispatch").addEventListener("submit", async (event) => {
   error.hidden = true;
   submitting = true;
   renderControls();
-  const { station, rack, level, slot } = selection;
+  const { mode, station, rack, level, slot, dispatch } = selection;
   try {
     const response = await fetch("/api/mission", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ station, rack, level, slot }),
+      body: JSON.stringify(mode === "retrieve" ? { mode, rack, level, slot, dispatch } : { station, rack, level, slot }),
       signal: AbortSignal.timeout(4000),
     });
     if (!response.ok) {
@@ -247,19 +287,34 @@ function watchCamera(name) {
   let displayed = null;
   let streaming = false;
   let retryAfter = 0;
+  let frameToken = null;
+  let lastDelivered = null;
+  const holdFrameMs = 8000;
 
   function clear() {
     streaming = false;
     image.removeAttribute("src");
     if (displayed) URL.revokeObjectURL(displayed);
     displayed = null;
+    frameToken = null;
+    lastDelivered = null;
   }
 
-  function status(live, label) {
-    image.hidden = !live;
-    video.classList.toggle("has-image", live);
+  function status(live, label, visible = live) {
+    image.hidden = !visible;
+    video.classList.toggle("has-image", visible);
     indicator.classList.toggle("live", live);
     indicator.textContent = label;
+  }
+
+  function interrupted(label) {
+    // A frozen image must never be presented as live.
+    if (displayed && lastDelivered !== null && performance.now() - lastDelivered < holdFrameMs) {
+      status(false, label + " / last frame", true);
+    } else {
+      clear();
+      status(false, label);
+    }
   }
 
   image.addEventListener("error", () => {
@@ -270,6 +325,10 @@ function watchCamera(name) {
   });
 
   async function update() {
+    const started = performance.now();
+    let interval = 180;
+    let latestMode = false;
+    let candidate = null;
     try {
       if (document.hidden || document.body.dataset.shareOpen === "true" ||
           (phoneLayout.matches && document.body.dataset.mobileView !== "cameras")) {
@@ -285,6 +344,58 @@ function watchCamera(name) {
         profile.textContent = config?.stream
           ? `${config.quality.toUpperCase()} · ${config.height}p · ${config.fps} FPS target`
           : "Economy · 180p";
+      }
+      if (config?.phone_mode) {
+        // Keep one request outstanding until the relay has a fresh frame.
+        // This follows the actual source cadence instead of polling on a
+        // timer and avoids both extra latency and queued video history.
+        const target = config.phone_fps || 20;
+        const nextFrame = config.phone_delivery === "next-frame";
+        latestMode = true;
+        interval = nextFrame ? 0 : 1000 / Math.min(target, Math.max(8, (feed?.fps || 0) * 1.5));
+        if (profile) profile.textContent =
+          `${config.phone_height}p / ${target} FPS max / low latency`;
+        if (streaming) clear();
+        // Camera availability is independent of the periodic mission/status
+        // request. The relay knows whether its cached frame is still fresh.
+        const response = await fetch("/api/camera/" + name, {
+          cache: "no-store", signal: AbortSignal.timeout(2500),
+          headers: {"X-Warehouse-Latest": "1",
+                    ...(nextFrame ? {"X-Warehouse-Next": "1"} : {}),
+                    ...(frameToken ? {"X-Warehouse-After": frameToken} : {})},
+        });
+        const token = response.headers.get("X-Warehouse-Frame");
+        const liveLabel = feed?.fps ? `Live / ${feed.fps.toFixed(1)} FPS source` : "Live";
+        if (response.status === 204 && token && token === frameToken && displayed) {
+          lastDelivered = performance.now();
+          status(true, liveLabel);
+          return;
+        }
+        if (response.status !== 200) {
+          interval = 250;
+          interrupted(response.status === 204 ? "Waiting for camera" : "Reconnecting");
+          return;
+        }
+        candidate = URL.createObjectURL(await response.blob());
+        // Decode offscreen before replacing the previous visible image.
+        const decoded = new Image();
+        decoded.src = candidate;
+        await decoded.decode();
+        if (document.hidden || document.body.dataset.shareOpen === "true" ||
+            (phoneLayout.matches && document.body.dataset.mobileView !== "cameras")) {
+          clear();
+          status(false, "Paused");
+          return;
+        }
+        const previous = displayed;
+        image.src = candidate;
+        displayed = candidate;
+        candidate = null;
+        if (previous) URL.revokeObjectURL(previous);
+        frameToken = token;
+        lastDelivered = performance.now();
+        status(true, liveLabel);
+        return;
       }
       if (config?.stream && state.status !== "offline" && Date.now() >= retryAfter) {
         if (!feed?.fresh) {
@@ -311,10 +422,17 @@ function watchCamera(name) {
       displayed = next;
       status(live, live ? (config?.stream ? "Live · fallback" : "Live") : "Waiting");
     } catch {
-      clear();
-      status(false, "Offline");
+      if (latestMode) {
+        interval = 350;
+        interrupted("Reconnecting");
+      } else {
+        clear();
+        status(false, "Offline");
+      }
     } finally {
-      window.setTimeout(update, 180);
+      if (candidate) URL.revokeObjectURL(candidate);
+      window.setTimeout(update, latestMode
+        ? Math.max(0, interval - (performance.now() - started)) : 180);
     }
   }
   update();

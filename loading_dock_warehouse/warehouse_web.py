@@ -80,6 +80,10 @@ class Dashboard:
         self.racks = {}
         self.bays = {}
         self.occupied = set()
+        self.retrieval_enabled = bool(layout.get('dispatch_bays'))
+        self.stored_loads = {(p['rack'], p['level'], p['slot']): p for p in layout.get('shelf_stock', [])}
+        self.dispatch_bays = {b['id']: b for b in layout.get('dispatch_bays', [])}
+        self.dispatched = {}
         self.used_stations = set()
         self.frames = {}
         self.job = None
@@ -101,9 +105,13 @@ class Dashboard:
                     self.occupied.add(key)
         for row in ('front', 'back'):
             racks = sorted((rack for rack in self.racks.values() if rack['row'] == row),
-                           key=lambda rack: rack['position'])
+                           key=lambda rack: rack['position'], reverse=(row == 'front'))
             for number, rack in enumerate(racks, 1):
                 rack['number'] = number
+                # Front row is viewed from the dock end: the isolated rack
+                # is Rack 1, then the gap, followed by Racks 2, 3 and 4.
+                # Keep the actual model ID and world coordinate unchanged.
+                rack['display_position'] = -rack['position'] if row == 'front' else rack['position']
 
     def update(self, status, detail, phase=None):
         with self.lock:
@@ -123,27 +131,41 @@ class Dashboard:
                               'available': station not in self.used_stations}
                              for station in self.stations],
                 'racks': list(self.racks.values()),
+                'retrieval_enabled': self.retrieval_enabled,
+                'dispatch_bays': [dict(bay, available=key not in self.dispatched,
+                                       occupied=key in self.dispatched) for key, bay in self.dispatch_bays.items()],
                 'slots': [{'rack': rack, 'level': level, 'slot': slot, 'height': height,
                            'available': reachable and (rack, level, slot) not in self.occupied,
                            'occupied': (rack, level, slot) in self.occupied,
+                           'retrievable': reachable and (rack, level, slot) in self.stored_loads,
                            'reachable': reachable}
                           for (rack, level, slot), (reachable, height, _) in self.bays.items()],
             }
 
     def submit(self, data):
-        if (not isinstance(data, dict) or set(data) != {'station', 'rack', 'level', 'slot'}
+        retrieve = isinstance(data, dict) and data.get('mode') == 'retrieve'
+        keys = {'mode','rack','level','slot','dispatch'} if retrieve else {'station','rack','level','slot'}
+        integer_fields = ('level','slot') if retrieve else ('station','level','slot')
+        if (not isinstance(data, dict) or set(data) != keys
                 or not isinstance(data['rack'], str)
-                or any(type(data[field]) is not int for field in ('station', 'level', 'slot'))):
+                or any(type(data[field]) is not int for field in integer_fields)
+                or (retrieve and not isinstance(data['dispatch'], str))):
             raise ValueError('Choose a box, rack, level and slot.')
-        station = data['station']
         key = data['rack'], data['level'], data['slot']
         with self.lock:
             if self.status not in ('ready', 'complete'):
                 raise RuntimeError('The forklift is busy or unavailable.')
-            if station not in self.stations or station in self.used_stations:
-                raise ValueError('That box is unavailable.')
-            if key not in self.bays or not self.bays[key][0] or key in self.occupied:
-                raise ValueError('That shelf slot is occupied or unreachable.')
+            if retrieve:
+                if not self.retrieval_enabled or key not in self.stored_loads or not self.bays[key][0]:
+                    raise ValueError('That shelf has no retrievable load.')
+                if data['dispatch'] not in self.dispatch_bays or data['dispatch'] in self.dispatched:
+                    raise ValueError('That dispatch bay is unavailable.')
+            else:
+                station = data['station']
+                if station not in self.stations or station in self.used_stations:
+                    raise ValueError('That box is unavailable.')
+                if key not in self.bays or not self.bays[key][0] or key in self.occupied:
+                    raise ValueError('That shelf slot is occupied or unreachable.')
             self.job = dict(data)
             self.status, self.detail, self.phase = 'queued', 'Mission accepted', 'pickup'
 
@@ -157,7 +179,18 @@ class Dashboard:
     def mark_placed(self, job):
         with self.lock:
             self.used_stations.add(job['station'])
-            self.occupied.add((job['rack'], job['level'], job['slot']))
+            key = job['rack'], job['level'], job['slot']
+            self.occupied.add(key)
+            if self.retrieval_enabled:
+                _, height, point = self.bays[key]
+                self.stored_loads[key] = dict(self.stations[job['station']], rack=key[0], level=key[1],
+                                               slot=key[2], height=height, position_xy_m=point)
+
+    def mark_dispatched(self, job):
+        with self.lock:
+            key = job['rack'], job['level'], job['slot']
+            self.dispatched[job['dispatch']] = self.stored_loads.pop(key)
+            self.occupied.remove(key)
 
     def receive_image(self, name, message):
         if self.video:
@@ -199,11 +232,33 @@ class Dashboard:
     def run(self, node):
         node.prepare_motion()
         node.navigation.prepare()
+        if getattr(node, 'v2_warehouse', False):
+            node.verify_v2_sensors()
         self.update('ready', 'Choose a box and destination')
         while True:
             node.tick()
             job = self.take_job()
             if job is None:
+                continue
+            if job.get('mode') == 'retrieve':
+                key = job['rack'], job['level'], job['slot']
+                load = self.stored_loads[key]
+                bay = self.dispatch_bays[job['dispatch']]
+                row = self.racks[job['rack']]['row']
+                rack_center_y = self.bays[job['rack'], job['level'], 2][2][1]
+                self.update('running', 'Navigating to selected stored pallet', 'pickup')
+                node.track_retrieval_load(load)
+                node.retrieve_load(load, row, rack_center_y)
+                self.update('running', f'Carrying to dispatch {bay["id"]}', 'travel')
+                dx, dy = bay['position_xy_m']
+                dispatch_approach = [dx-2.5, dy]
+                node.travel_aisle([], dispatch_approach, f'dispatch {bay["id"]}', dispatch=True)
+                self.update('running', f'Depositing at dispatch {bay["id"]}', 'place')
+                node.place_dispatch(bay['position_xy_m'], dispatch_approach)
+                self.mark_dispatched(job)
+                self.update('running', 'Returning to the parking bay', 'park')
+                node.return_to_start([], PARK_POSE)
+                self.update('complete', f'Box dispatched to {bay["id"]} and forklift parked', 'park')
                 continue
             station = self.stations[job['station']]
             row = self.racks[job['rack']]['row']
@@ -285,7 +340,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
         self.json_response(403, {'error': 'Open the dashboard on localhost.'})
         return False
 
-    def stream_camera(self, name):
+    def stream_camera(self, name, *, phone=False):
         video = self.dashboard.video
         if video is None:
             self.send_data(404, 'text/plain', b'Stream disabled in economy profile.')
@@ -306,11 +361,17 @@ class DashboardHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.close_connection = True
             while frame and not video.closed:
+                sent_at = time.monotonic()
                 seq, _, jpeg, _, _ = frame
                 header = (f'--{BOUNDARY}\r\nContent-Type: image/jpeg\r\n'
                           f'Content-Length: {len(jpeg)}\r\n\r\n').encode('ascii')
                 self.wfile.write(header + jpeg + b'\r\n')
                 self.wfile.flush()
+                # A dedicated phone relay feed need not transfer all HD60
+                # frames. Wait before selecting the newest frame, not after
+                # selecting it, so the relay never queues stale video.
+                if phone:
+                    time.sleep(max(0., .05 - (time.monotonic() - sent_at)))
                 frame = video.wait_next(name, seq)
         except (OSError, TimeoutError):
             pass
@@ -357,7 +418,7 @@ class DashboardHandler(BaseHTTPRequestHandler):
                 frame = self.dashboard.camera(path.rsplit('/', 1)[1])
                 self.send_data(200 if frame else 204, self.dashboard.camera_type(), frame or b'')
         elif path in STREAM_PATHS:
-            self.stream_camera(path.rsplit('/', 1)[1])
+            self.stream_camera(path.rsplit('/', 1)[1], phone=self.path.partition('?')[2] == 'phone=1')
         elif path in ('/api/camera/driving', '/api/camera/fork'):
             frame = self.dashboard.camera(path.rsplit('/', 1)[1])
             self.send_data(200 if frame else 204, self.dashboard.camera_type(), frame or b'')

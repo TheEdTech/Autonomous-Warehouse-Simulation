@@ -1,68 +1,136 @@
 # Autonomous Warehouse Simulation
 
-A ROS 2 and Gazebo project exploring autonomous warehouse material handling with a mobile robot. The robot navigates between warehouse locations, avoids obstacles, picks up a box with a suction end-effector, delivers it to a shelf or drop-off point, and returns to its start area.
+**ROS 2 Jazzy · Gazebo Harmonic · Nav2 · RViz · Python · Web/Android**
 
-## Project goals
+A simulation-only autonomous warehouse material-handling project. A custom high-reach forklift picks up a physical pallet and box, navigates the warehouse using Nav2, places the load on a selected rack shelf, and returns to its parking bay. A browser-based dispatch dashboard and Android companion interface provide mission selection, progress and two live camera views.
 
-- Build and test an autonomous warehouse world with shelves, boxes, aisles, and loading-dock areas.
-- Use a mobile manipulator with a wheeled base, controllable arm, and suction end-effector.
-- Navigate to selected shelf locations and plan around obstacles.
-- Perform pick-and-place tasks and return to the starting area.
-- Provide a browser-based control and camera interface that can also be used from a phone.
+![Warehouse layout](loading_dock_warehouse/world_preview.png)
 
-## Technology
+*Warehouse geometry preview from the earlier model; the current V2 forklift is described below.*
 
-- ROS 2 Jazzy
-- Gazebo Harmonic (gz sim)
-- Nav2 for navigation experiments
-- RViz for ROS visualization and debugging
-- Python control and web-interface scripts
+## Highlights
 
-## Repository contents
+- Custom 36 × 28 m loading-dock warehouse with six pickup stations, eleven four-level rack bays, packing facilities and a parking area.
+- Forklift V2 with a physically simulated two-stage mast, four shelf heights (0.50, 1.20, 1.90 and 2.60 m), and compact LiDAR housing.
+- Nav2 aisle navigation, live LiDAR/SLAM mapping, costmaps, obstacle avoidance and RViz visualization.
+- Physical pallet pickup and placement with measured lift, load-support and position checks; no teleportation during handling.
+- Browser and Android mission interface, driving and fork cameras, camera-stream performance profiles, and authenticated phone relay.
+- Experimental shelf retrieval with three dispatch bays, session-scoped shelf/dispatch occupancy, and on-demand activation of parked shelf stock.
 
-The repository includes the warehouse simulation package and supporting project material, such as starter worlds, robot and suction tests, model files, archives, and project handover documentation. The main task package is **Loading_Dock_Warehouse**. Extract the relevant archive before running its scripts.
+## Demonstrated results — 30 November 2026
 
-## Run the desktop simulation
+| Capability | Verification |
+| --- | --- |
+| V2 unloaded and loaded lift | Passed live isolated tests |
+| V2 placement at Levels 1–4 | Passed all four live isolated tests |
+| V2 obstacle detour and return | Passed live isolated Nav2 test |
+| Full warehouse storage at Level 1 | Verified pickup, loaded Nav2 travel, placement and return to parking |
+| Shelf retrieval to dispatch, Levels 1–4 | Passed all four live isolated tests |
+| Combined warehouse retrieval | Pilot: successfully retrieved and approached dispatch; latest run stopped at a docking alignment limit |
+| Offline regression suite | 41 tests passing |
 
-In Ubuntu or WSL with ROS 2 Jazzy and the required Gazebo dependencies installed:
+The full warehouse retrieval pilot is not a completed production feature. Upper-level combined warehouse storage/dispatch routes and the latest performance optimizations need further live verification. The software is a student simulation project, not a controller for an industrial forklift.
+
+## Run the verified warehouse demonstration
+
+The active source is in [loading_dock_warehouse](loading_dock_warehouse). Use Ubuntu 24.04 or WSL2 with ROS 2 Jazzy, Gazebo Harmonic, the ROS/Gazebo bridge, Nav2, SLAM Toolbox, RViz and Python 3. Install the additional dependencies appropriate to your ROS installation (see the [warehouse setup guide](loading_dock_warehouse/README.md)).
+
+### Requirements
+
+- Ubuntu 24.04 (native or WSL2), ROS 2 Jazzy and Gazebo Harmonic.
+- ROS/Gazebo bridge, Nav2, SLAM Toolbox, RViz and Python 3.
+- Python Pillow for camera streaming profiles and the optional Windows phone relay.
+- Android 8.0 or later for the optional companion app.
+
+If you already have ROS 2 Jazzy and Gazebo installed, consult the [setup and operation guide](loading_dock_warehouse/README.md) for the additional ROS packages and troubleshooting.
+
+Clone the repository and start the warehouse demonstration:
 
 ```bash
-cd /mnt/c/Users/edvel/Projects/Autonomous-Warehouse-Simulation
+git clone https://github.com/TheEdTech/Autonomous-Warehouse-Simulation.git
+cd Autonomous-Warehouse-Simulation/loading_dock_warehouse
 source /opt/ros/jazzy/setup.bash
+python3 auto_pick_and_place.py --forklift v2 --web --v2-fast-cruise --camera-quality compact
 ```
 
-After extracting the Loading Dock Warehouse package, enter its directory and run:
+Open **http://localhost:8765** after the readiness message. Select Box 3 → Back row → Rack 4 → Level 1 → Slot 2. Observe pickup, transport, physical shelf placement and parking. Compact mode keeps both web/phone cameras running while RViz's duplicate camera displays start disabled for performance. The original V1 mode is retained.
+
+### Approved V2 simulation speed settings
+
+| Function | Command limit |
+| --- | ---: |
+| Nav2 empty cruise | 0.88 m/s |
+| Nav2 loaded cruise | 0.60 m/s |
+| Turning | 0.48 rad/s |
+| Loaded precision approach | 0.20 m/s |
+| Empty repositioning | 0.26 m/s |
+| Shelf insertion / withdrawal | 0.13 m/s |
+| Loaded lift / lower | 0.25 / 0.30 m/s |
+
+Actual speeds vary with obstacle regulation and the Gazebo real-time factor. Higher-resolution camera profiles remain available for capable hardware.
+
+### Test shelf retrieval
+
+Run each level separately in the isolated Gazebo world, using levels 1 through 4:
 
 ```bash
-python3 auto_pick_and_place.py --web --fast --boost --camera-quality hd
+python3 run_forklift_v2_lift_test.py --retrieve-level 1
 ```
 
-The simulation command enables the web interface and the HD camera-quality option. Actual camera frame rate and image quality depend on the computer, rendering load, and network connection.
+For the **experimental** combined Store/Retrieve pilot:
 
-## Open the phone interface
+```bash
+python3 auto_pick_and_place.py --forklift v2 --web --v2-fast-cruise --retrieval --camera-quality compact
+```
 
-On Windows, from the extracted Loading Dock Warehouse package directory:
+See the [V2 test guide](loading_dock_warehouse/FORKLIFT_V2_PREVIEW.md) for stage details, known limitations and troubleshooting. Remove `--retrieval` to use the verified storage demonstration.
+
+### Android / phone interface
+
+On Windows, open a separate PowerShell terminal in the repository's `loading_dock_warehouse` directory:
 
 ```powershell
-python warehouse_phone.py --internet
+python -m pip install Pillow
+python warehouse_phone.py
 ```
 
-Use the address printed by the script to open the interface from a phone on the same reachable network. Network/firewall settings may affect access.
+Use the address and operator code printed in the terminal to connect on the same Wi-Fi network. The existing Android companion loads the same dashboard; its [source](loading_dock_warehouse/android) and [existing development APK](app/Warehouse_Control_Android.apk) are included. See the [Android app guide](app/README.md) for connection and build information. Optional internet sharing for read-only guest viewers is described in the warehouse guide.
 
-## Current development status
+## Project structure
 
-The project has confirmed manual mobile-base movement and basic teleoperation in Gazebo. Work has also covered arm control, suction-gripper integration, automated pick-and-place, Nav2 aisle navigation, and a browser/phone control interface.
+| Path | Purpose |
+| --- | --- |
+| `loading_dock_warehouse/warehouse_world.sdf` | Warehouse world and physical geometry |
+| `loading_dock_warehouse/auto_pick_and_place.py` | Main mission and simulation launcher |
+| `loading_dock_warehouse/warehouse_navigation.py` | Nav2 aisle navigation and feedback |
+| `loading_dock_warehouse/build_forklift_v2_lift_test.py` | V2 forklift model builder |
+| `loading_dock_warehouse/run_forklift_v2_lift_test.py` | Isolated placement and retrieval trials |
+| `loading_dock_warehouse/warehouse_retrieval.py` | Experimental shelf and dispatch integration |
+| `loading_dock_warehouse/warehouse_dashboard/` | Responsive mission control and live cameras |
+| `loading_dock_warehouse/warehouse_phone.py` | Windows phone relay |
+| `loading_dock_warehouse/test_*.py` | Offline regression tests |
+| [`docs/`](docs) | Architecture and project documentation |
+| [`app/`](app) | Android companion APK and connection guide |
+| [`archive/`](archive) | Development-history overview |
 
-The suction attachment and delivery behavior have needed further debugging in prior tests. Nav2 navigation to a back shelf also produced a route/approach issue during testing. Treat autonomous pick-and-place and all shelf routes as experimental until they are verified in the current checkout.
+Run the offline tests from `loading_dock_warehouse`:
 
-## Next steps
+```bash
+python3 -m unittest discover -p 'test*.py' -v
+```
 
-1. Extract the warehouse package and confirm its setup instructions and dependencies.
-2. Launch the simulation and test manual base and arm controls.
-3. Verify suction attachment, lifting, placement, and return behavior.
-4. Re-test each shelf route, including back-shelf approaches, before enabling faster simulation options.
-5. Measure camera frame rate and image clarity on both desktop and phone, then tune rendering and streaming settings based on those measurements.
+## Documentation
 
-## Project handover
+- [Warehouse setup and operation](loading_dock_warehouse/README.md)
+- [Forklift V2 design and staged tests](loading_dock_warehouse/FORKLIFT_V2_PREVIEW.md)
+- [System architecture](docs/ARCHITECTURE.md)
+- [Android companion app](app/README.md)
+- [Development history](archive/README.md)
 
-See the included handover guide and conversation record for the project history, design decisions, previous test results, and troubleshooting context.
+## Demo and license
+
+The warehouse layout preview above depicts the actual earlier warehouse geometry. The project demonstration is intended to be shared separately; raw recordings are not part of the source repository.
+
+This project uses the [MIT License](LICENSE). Third-party components retain their original license notices, including the Project Nayuki QR code generator in `loading_dock_warehouse/qrcodegen.py`.
+
+Earlier experiments are documented in the development-history overview. Multi-forklift fleet management and persistent inventory are future work.

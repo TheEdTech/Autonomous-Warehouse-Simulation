@@ -2,13 +2,28 @@
 from collections import deque
 from io import BytesIO
 from threading import BoundedSemaphore, Condition, Thread
+from types import SimpleNamespace
 import time
 
 PROFILES = {
     'economy': dict(width=320, height=180, fps=20, stream=False),
+    # Match the sensor workload of the successful isolated V2 navigation
+    # test, while retaining continuous JPEG streams for web and mobile.
+    'compact': dict(width=320, height=180, fps=20, driving_fps=15, stream=True),
     'balanced': dict(width=854, height=480, fps=30, stream=True),
     'hd': dict(width=1280, height=720, fps=30, stream=True),
+    'hd60': dict(width=1280, height=720, fps=60, stream=True),
 }
+
+
+def camera_render_settings(quality, *, reduced_graphics=False):
+    """Return width, height, fork FPS and driving FPS in simulation time."""
+    profile = PROFILES[quality]
+    if quality in ('economy', 'compact'):
+        rates = (16, 10) if reduced_graphics else (20, 15)
+    else:
+        rates = (profile['fps'], profile['fps'])
+    return profile['width'], profile['height'], *rates
 STREAM_PATHS = {'/api/stream/driving', '/api/stream/fork'}
 BOUNDARY = 'warehouse-frame'
 STREAM_TYPE = f'multipart/x-mixed-replace; boundary={BOUNDARY}'
@@ -28,6 +43,19 @@ def frame_jpeg(message):
     return out.getvalue()
 
 
+def gazebo_rgb(sample):
+    """Adapt a native Gazebo RGB image without a ROS message round trip."""
+    enum = sample.DESCRIPTOR.fields_by_name['pixel_format_type'].enum_type
+    pixel_type = enum.values_by_number.get(sample.pixel_format_type)
+    encoding = {'RGB_INT8': 'rgb8', 'BGR_INT8': 'bgr8'}.get(
+        pixel_type.name if pixel_type is not None else None)
+    if encoding is None:
+        raise ValueError('Unsupported Gazebo RGB format')
+    return SimpleNamespace(width=sample.width, height=sample.height,
+                           step=sample.step or sample.width * 3,
+                           encoding=encoding, data=sample.data)
+
+
 class VideoHub:
     """One latest-frame mailbox and one encoder per camera; never queue history."""
     def __init__(self, quality):
@@ -45,10 +73,10 @@ class VideoHub:
         for worker in self.workers:
             worker.start()
 
-    def receive(self, name, message):
+    def receive(self, name, message, *, native=False):
         with self.condition:
             if not self.closed and name in self.recent:
-                self.pending[name] = (time.monotonic(), message)
+                self.pending[name] = (time.monotonic(), message, native)
                 self.condition.notify_all()
 
     def encode(self, name):
@@ -64,9 +92,11 @@ class VideoHub:
                 if delay > 0:
                     self.condition.wait(delay)
                     continue
-                captured, message = self.pending.pop(name)
+                captured, message, native = self.pending.pop(name)
             started = time.monotonic()
             try:
+                if native:
+                    message = gazebo_rgb(message)
                 jpeg = frame_jpeg(message)
             except (ValueError, OSError):
                 continue
